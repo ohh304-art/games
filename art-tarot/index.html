@@ -413,10 +413,16 @@
   .upload-label:active { transform: scale(0.97); }
   #photoCanvas {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; display: none;
+    object-fit: cover; display: none; z-index: 2;
+    touch-action: none;
   }
-  .art-frame.has-photo #cardImg { opacity: 0; }
+  .art-frame.has-photo #cardImg { visibility: hidden; }
   .art-frame.has-photo #photoCanvas { display: block; }
+  .upload-label { position: relative; overflow: hidden; }
+  .upload-label input[type=file] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; font-size: 40px;
+  }
   .art-frame.reversed #photoCanvas { transform: rotate(180deg); }
   .studio-panel {
     margin: 0 auto 16px; max-width: 420px;
@@ -531,8 +537,7 @@
       </div>
 
             <div class="photo-btn-row" id="photoBtnRow">
-        <label class="upload-label" for="photoInput">🖼 내 사진 명화 속 합성</label>
-        <input type="file" id="photoInput" accept="image/*" class="hidden">
+        <label class="upload-label">🖼 내 사진 명화 속 합성<input type="file" id="photoInput" accept="image/*"></label>
         <button class="upload-label hidden" id="btnToggleStudio" type="button">⚙ 사진 위치 · 유화 조절</button>
       </div>
 
@@ -1373,7 +1378,16 @@ renderCardReveal = function(card, isReversed, animateFlip){
   }
 };
 
-// Photo Painterly Composite Renderer
+// Photo Painterly Composite Renderer (iOS WebView-safe, no ctx.filter dependency)
+function drawCoverImage(ctx, img, x, y, w, h) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const sc = Math.max(w / iw, h / ih);
+  const dw = iw * sc, dh = ih * sc;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
 function renderPhotoComposite(){
   if (!userPhotoImg || !currentDraw) return;
   const canvas = document.getElementById("photoCanvas");
@@ -1393,91 +1407,119 @@ function renderPhotoComposite(){
 
   ctx.clearRect(0, 0, W, H);
 
-  // 1. Draw base masterpiece tarot painting as frame & background
+  // 1. Base masterpiece tarot card background
   if (baseImg.complete && baseImg.naturalWidth > 0) {
-    const scale = Math.max(W / baseImg.naturalWidth, H / baseImg.naturalHeight);
-    const bw = baseImg.naturalWidth * scale;
-    const bh = baseImg.naturalHeight * scale;
-    ctx.drawImage(baseImg, (W - bw)/2, (H - bh)/2, bw, bh);
+    drawCoverImage(ctx, baseImg, 0, 0, W, H);
   } else {
-    ctx.fillStyle = "#120f24";
+    ctx.fillStyle = "#16112b";
     ctx.fillRect(0, 0, W, H);
+    baseImg.addEventListener("load", () => { if (userPhotoImg) renderPhotoComposite(); }, { once: true });
   }
 
-  // 2. Softly clip an Art Nouveau arch/oval window in the upper-center for the face
+  // Slight museum vignette darkening around portrait zone so user's face blends cleanly
   const cx = W / 2;
-  const cy = H * 0.41;
-  const rx = W * 0.31;
-  const ry = H * 0.27;
+  const cy = H * 0.45;
+  const rx = W * 0.34;
+  const ry = H * 0.31;
 
-  // Offscreen canvas for painterly portrait
-  const off = document.createElement("canvas");
-  off.width = W; off.height = H;
-  const octx = off.getContext("2d");
+  const backHalo = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.5, cx, cy, Math.max(rx, ry) * 1.45);
+  backHalo.addColorStop(0, "rgba(12, 9, 24, 0.78)");
+  backHalo.addColorStop(0.75, "rgba(12, 9, 24, 0.42)");
+  backHalo.addColorStop(1, "rgba(12, 9, 24, 0)");
+  ctx.fillStyle = backHalo;
+  ctx.fillRect(0, 0, W, H);
 
-  const pScale = Math.max((rx * 2.25) / userPhotoImg.naturalWidth, (ry * 2.25) / userPhotoImg.naturalHeight) * zoom;
-  const pw = userPhotoImg.naturalWidth * pScale;
-  const ph = userPhotoImg.naturalHeight * pScale;
+  // 2. Clipped oval portrait (works identically on iOS Safari & WKWebView)
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.globalAlpha = alpha;
+  const iw = userPhotoImg.naturalWidth || userPhotoImg.width;
+  const ih = userPhotoImg.naturalHeight || userPhotoImg.height;
+  const pScale = Math.max((rx * 2.08) / iw, (ry * 2.08) / ih) * zoom;
+  const pw = iw * pScale;
+  const ph = ih * pScale;
   const px = cx - pw / 2 + offX * W;
   const py = cy - ph / 2 + offY * H;
+  ctx.drawImage(userPhotoImg, px, py, pw, ph);
 
-  const filterMap = {
-    klimt: "contrast(1.12) saturate(1.18) sepia(0.32) brightness(1.02)",
-    gogh: "contrast(1.22) saturate(1.38) hue-rotate(-6deg) brightness(0.98)",
-    sepia: "contrast(1.1) saturate(0.75) sepia(0.58) brightness(0.97)",
-    natural: "contrast(1.06) saturate(1.05) brightness(1.02)"
-  };
-  octx.filter = filterMap[photoTone] || filterMap.klimt;
-  octx.drawImage(userPhotoImg, px, py, pw, ph);
-  octx.filter = "none";
+  // Painterly tone glaze (iOS-safe composite instead of ctx.filter)
+  ctx.globalAlpha = 1;
+  const toneCfg = {
+    klimt:   { c1: "rgba(218, 168, 42, 0.28)", mode: "soft-light", c2: "rgba(255, 224, 130, 0.14)" },
+    gogh:    { c1: "rgba(32, 76, 175, 0.30)",  mode: "soft-light", c2: "rgba(245, 198, 72, 0.16)" },
+    sepia:   { c1: "rgba(130, 82, 38, 0.42)",  mode: "color",      c2: "rgba(212, 175, 55, 0.15)" },
+    natural: { c1: "rgba(245, 215, 155, 0.12)", mode: "soft-light", c2: "rgba(255, 255, 255, 0.05)" }
+  }[photoTone] || { c1: "rgba(218, 168, 42, 0.28)", mode: "soft-light", c2: "rgba(255, 224, 130, 0.14)" };
 
-  // Color wash overlay to match the master painter mood
-  const washMap = {
-    klimt: "rgba(218, 168, 48, 0.20)",
-    gogh: "rgba(42, 86, 178, 0.22)",
-    sepia: "rgba(140, 92, 48, 0.24)",
-    natural: "rgba(240, 210, 150, 0.08)"
-  };
-  octx.fillStyle = washMap[photoTone] || washMap.klimt;
-  octx.globalCompositeOperation = "soft-light";
-  octx.fillRect(0, 0, W, H);
-  octx.globalCompositeOperation = "source-over";
+  ctx.globalCompositeOperation = toneCfg.mode;
+  ctx.fillStyle = toneCfg.c1;
+  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
+  ctx.globalCompositeOperation = "overlay";
+  ctx.fillStyle = toneCfg.c2;
+  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
 
-  // Feathered elliptical alpha mask
-  octx.globalCompositeOperation = "destination-in";
-  const grad = octx.createRadialGradient(cx, cy, Math.min(rx, ry)*0.55, cx, cy, Math.max(rx, ry)*1.08);
-  grad.addColorStop(0, `rgba(0,0,0,${alpha})`);
-  grad.addColorStop(0.68, `rgba(0,0,0,${alpha*0.92})`);
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  octx.fillStyle = grad;
-  octx.beginPath();
-  octx.ellipse(cx, cy, rx*1.12, ry*1.12, 0, 0, Math.PI*2);
-  octx.fill();
+  // Inner soft vignette to melt edges into painting
+  ctx.globalCompositeOperation = "source-over";
+  const edgeVig = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.62, cx, cy, Math.max(rx, ry) * 1.03);
+  edgeVig.addColorStop(0, "rgba(0,0,0,0)");
+  edgeVig.addColorStop(0.82, "rgba(20,14,32,0.18)");
+  edgeVig.addColorStop(1, "rgba(18,12,28,0.72)");
+  ctx.fillStyle = edgeVig;
+  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
 
-  ctx.drawImage(off, 0, 0);
-
-  // 3. Subtle museum gold halo ring around portrait
-  ctx.save();
-  ctx.strokeStyle = "rgba(247, 228, 156, 0.72)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx*0.98, ry*0.98, 0, 0, Math.PI*2);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.38)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx*1.04, ry*1.04, 0, 0, Math.PI*2);
-  ctx.stroke();
+  // Subtle canvas linen grain
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = "#fff1c6";
+  for (let y = cy - ry; y < cy + ry; y += 5) {
+    ctx.fillRect(cx - rx, y, rx * 2, 1);
+  }
   ctx.restore();
 
-  // 4. Fine canvas brushstroke/linen grain overlay
+  // 3. Ornate Art Nouveau gold cameo frame around portrait
   ctx.save();
-  ctx.globalAlpha = 0.07;
-  ctx.fillStyle = "#fff4d2";
-  for (let i = 0; i < H; i += 6) ctx.fillRect(0, i, W, 1);
+  // Outer soft glow
+  ctx.shadowColor = "rgba(247, 228, 156, 0.65)";
+  ctx.shadowBlur = 16;
+  ctx.strokeStyle = "#f7e49c";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#b98a26";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx + 7, ry + 7, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(247, 228, 156, 0.55)";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx + 13, ry + 13, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Top & bottom jewel diamond
+  function drawJewel(jx, jy) {
+    ctx.fillStyle = "#f7e49c";
+    ctx.beginPath();
+    ctx.moveTo(jx, jy - 8); ctx.lineTo(jx + 6, jy);
+    ctx.lineTo(jx, jy + 8); ctx.lineTo(jx - 6, jy);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#8a6212"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  drawJewel(cx, cy - ry - 4);
+  drawJewel(cx, cy + ry + 4);
   ctx.restore();
 
-  // Update download link with full framed poster (art + plaque)
+  document.getElementById("artFrame").classList.add("has-photo");
+
+  // 4. Update download poster link
   try {
     const out = document.createElement("canvas");
     out.width = 640; out.height = 940;
@@ -1499,26 +1541,61 @@ function renderPhotoComposite(){
     g.fillText(pLabel, 320, 902);
     document.getElementById("btnDownloadCard").href = out.toDataURL("image/png");
   } catch (e) {}
+}
 
-  document.getElementById("artFrame").classList.add("has-photo");
+function handlePhotoFile(file){
+  if (!file) return;
+  const loadFromSrc = (src) => {
+    const img = new Image();
+    img.onload = () => {
+      // Downscale giant camera photos safely for iOS WebView canvas limits
+      const maxDim = 1024;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const sc = maxDim / Math.max(w, h);
+        const tmp = document.createElement("canvas");
+        tmp.width = Math.round(w * sc);
+        tmp.height = Math.round(h * sc);
+        tmp.getContext("2d").drawImage(img, 0, 0, tmp.width, tmp.height);
+        const resized = new Image();
+        resized.onload = () => {
+          userPhotoImg = resized;
+          document.getElementById("btnToggleStudio").classList.remove("hidden");
+          document.getElementById("studioPanel").classList.remove("hidden");
+          renderPhotoComposite();
+          showToast("내 사진이 명화 액자 속에 합성되었어요!");
+        };
+        resized.src = tmp.toDataURL("image/jpeg", 0.9);
+      } else {
+        userPhotoImg = img;
+        document.getElementById("btnToggleStudio").classList.remove("hidden");
+        document.getElementById("studioPanel").classList.remove("hidden");
+        renderPhotoComposite();
+        showToast("내 사진이 명화 액자 속에 합성되었어요!");
+      }
+    };
+    img.onerror = () => showToast("사진을 불러오지 못했어요. 다른 사진으로 시도해 주세요");
+    img.src = src;
+  };
+
+  try {
+    const reader = new FileReader();
+    reader.onload = (e) => loadFromSrc(e.target.result);
+    reader.onerror = () => {
+      try { loadFromSrc(URL.createObjectURL(file)); } catch (err) {
+        showToast("사진 읽기에 실패했어요");
+      }
+    };
+    reader.readAsDataURL(file);
+  } catch (e) {
+    loadFromSrc(URL.createObjectURL(file));
+  }
 }
 
 document.getElementById("photoInput").addEventListener("change", (ev) => {
   const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      userPhotoImg = img;
-      document.getElementById("btnToggleStudio").classList.remove("hidden");
-      document.getElementById("studioPanel").classList.remove("hidden");
-      renderPhotoComposite();
-      showToast("내 사진이 명화 속에 합성되었어요!");
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+  handlePhotoFile(file);
 });
 
 document.getElementById("btnToggleStudio").addEventListener("click", () => {
@@ -1545,6 +1622,39 @@ document.getElementById("btnClearPhoto").addEventListener("click", () => {
   document.getElementById("btnToggleStudio").classList.add("hidden");
   document.getElementById("photoInput").value = "";
 });
+
+// Touch/drag to reposition portrait right on the canvas without flipping
+(function enableCanvasDrag(){
+  const cv = document.getElementById("photoCanvas");
+  let dragging = false, sx = 0, sy = 0, startX = 0, startY = 0, moved = false;
+  cv.addEventListener("pointerdown", (e) => {
+    if (!userPhotoImg) return;
+    dragging = true; moved = false;
+    sx = e.clientX; sy = e.clientY;
+    startX = Number(document.getElementById("slX").value);
+    startY = Number(document.getElementById("slY").value);
+    cv.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    const nx = Math.max(-40, Math.min(40, Math.round(startX + dx * 0.25)));
+    const ny = Math.max(-45, Math.min(45, Math.round(startY + dy * 0.25)));
+    document.getElementById("slX").value = nx;
+    document.getElementById("slY").value = ny;
+    renderPhotoComposite();
+    e.stopPropagation();
+  });
+  cv.addEventListener("pointerup", (e) => {
+    if (dragging && moved) e.stopPropagation();
+    dragging = false;
+  });
+  cv.addEventListener("click", (e) => {
+    if (moved) { e.stopPropagation(); moved = false; }
+  });
+})();
 
 // Include philosopher perspective in copy text
 const origCopyBtn = document.getElementById("btnCopy");
