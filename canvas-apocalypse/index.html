@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>명화 아포칼립스 : 파리 · 스페인</title>
+<style>
+/*
+  Three off-phone objects considered:
+  1. Gilt museum picture frame around a live oil painting
+  2. Parisian artist's palette and revolver holster
+  3. Surrealist melting pocket watch
+
+  Chosen: #1 Gilt museum picture frame — gold baroque bezel framing the full-bleed first-person oil painting canvas where zombies emerge in perspective.
+*/
+:root {
+  --bg: #0e0b14;
+  --gold: #f0c258;
+  --gold-deep: #9c7120;
+  --ink: #fdf6e9;
+  --muted: #c2b6d6;
+  --blood: #e03c3c;
+}
+
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.wrap {
+  max-width: 580px; height: 100dvh; margin: 0 auto;
+  display: flex; flex-direction: column;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); gap: 8px;
+}
+
+.hud {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: linear-gradient(180deg, #251c33 0%, #140f1d 100%);
+  border: 1.5px solid rgba(240, 194, 88, 0.55); border-radius: 12px;
+  padding: 8px 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+}
+.hud-left h1 {
+  margin: 0; font-family: 'Hahmlet', serif; font-size: 0.96rem; color: var(--gold);
+}
+.hud-left .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.hud-right { display: flex; gap: 10px; align-items: center; font-size: 0.8rem; font-weight: 700; }
+
+.frame-box {
+  position: relative; flex: 1; min-height: 0;
+  border: 4px solid #c79638; border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #3b270a, 0 14px 34px rgba(0,0,0,0.75);
+  overflow: hidden; background: #000; touch-action: none;
+}
+#gameCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+.bottom-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, #251c33 0%, #140f1d 100%);
+  border: 1.5px solid rgba(240, 194, 88, 0.5); border-radius: 12px;
+  padding: 8px 12px;
+}
+.ammo-row { display: flex; align-items: center; gap: 5px; }
+.bullet-dot {
+  width: 11px; height: 20px; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #ffd970, #b88328);
+  border: 1px solid #fff3c4;
+}
+.bullet-dot.used { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
+
+.reload-btn {
+  min-height: 40px; padding: 0 16px; border-radius: 10px;
+  background: linear-gradient(180deg, #e03c3c 0%, #991a2e 100%);
+  border: 1.5px solid #ffd970; color: #fffaf2;
+  font-family: 'Hahmlet', serif; font-size: 0.88rem; font-weight: 800;
+  cursor: pointer; box-shadow: 0 3px 0 #590c18;
+}
+.reload-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #590c18; }
+
+.overlay {
+  position: absolute; inset: 0; background: rgba(10, 7, 16, 0.84);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; text-align: center; gap: 12px; z-index: 10;
+}
+.overlay.hidden { display: none; }
+.overlay h2 { margin: 0; font-family: 'Hahmlet', serif; font-size: 1.3rem; color: var(--gold); }
+.overlay p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #e8def5; max-width: 340px; word-break: keep-all; }
+.curator-box {
+  background: rgba(240, 194, 88, 0.12); border: 1px solid rgba(240, 194, 88, 0.35);
+  border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: #ffe9b3; max-width: 340px; line-height: 1.45;
+}
+.start-btn {
+  min-height: 48px; padding: 0 28px; border-radius: 12px;
+  background: linear-gradient(180deg, #f04848, #a81c33);
+  border: 1.5px solid #ffd970; color: #fffaf2;
+  font-family: 'Hahmlet', serif; font-size: 1rem; font-weight: 800;
+  cursor: pointer; box-shadow: 0 4px 0 #660d1c;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hud">
+    <div class="hud-left">
+      <h1 id="stageTitle">제1장 · 파리 (반 고흐)</h1>
+      <div class="sub" id="stageSub">목표 격퇴: 0 / 12</div>
+    </div>
+    <div class="hud-right">
+      <span id="scoreTxt" style="color:var(--gold)">0 PTS</span>
+      <span id="hpTxt">♥ ♥ ♥ ♥ ♥</span>
+    </div>
+  </header>
+
+  <div class="frame-box">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">명화 아포칼립스</h2>
+      <p id="ovDesc">세계 유명 도시가 거장들의 명화 화풍 속에서 좀비 아포칼립스로 변했습니다. 화면을 터치해 정면으로 다가오는 좀비들을 조준 사격하세요!</p>
+      <div class="curator-box" id="ovCurator">🎨 <strong>제1장 · 파리 몽마르트르</strong><br>빈센트 반 고흐의 두꺼운 임파스토 붓터치와 소용돌이치는 밤하늘. 머리(상단)를 노리면 치명타(HEADSHOT)가 터집니다!</div>
+      <button class="start-btn" id="btnStart" type="button">전시관 입장 · 사격 시작</button>
+    </div>
+  </div>
+
+  <footer class="bottom-bar">
+    <div class="ammo-row" id="ammoRow"></div>
+    <button class="reload-btn" id="btnReload" type="button">재장전 (RELOAD)</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const STAGES = [
+    {
+      name: '제1-1장 · 파리 몽마르트르 (반 고흐)',
+      bgSrc: 'paris_vangogh.png',
+      zombies: [
+        { src: 'zombie_vangogh.png', hp: 2, spd: 0.0038, scale: 1.0, zig: 0, pts: 100 },
+        { src: 'zombie_brute_vangogh.png', hp: 4, spd: 0.0028, scale: 1.25, zig: 0, pts: 250 }
+      ],
+      target: 8,
+      palette: ['#f5ca64', '#3b6ea5', '#e88b3c'],
+      curator: '🎨 빈센트 반 고흐 — 소용돌이치는 밤하늘 아래 몽마르트르 거리를 뚫고 미술관으로 진입하세요!'
+    },
+    {
+      name: '제1-2장 · 파리 미술관 내부 (반 고흐)',
+      bgSrc: 'paris_indoor.png',
+      zombies: [
+        { src: 'zombie_vangogh.png', hp: 2, spd: 0.0044, scale: 1.0, zig: 0.4, pts: 120 },
+        { src: 'zombie_brute_vangogh.png', hp: 5, spd: 0.0032, scale: 1.28, zig: 0, pts: 300 }
+      ],
+      target: 10,
+      palette: ['#f5ca64', '#2c4d75', '#d97b29'],
+      curator: '🏛️ 파리 야간 미술관 회랑 — 거구 장인 브루트 좀비가 복도를 막아섭니다! 머리를 집중 사격하세요.'
+    },
+    {
+      name: '제2-1장 · 바르셀로나 광장 (달리)',
+      bgSrc: 'spain_dali.png',
+      zombies: [
+        { src: 'zombie_dali.png', hp: 2, spd: 0.004, scale: 1.0, zig: 0.3, pts: 120 },
+        { src: 'zombie_runner_dali.png', hp: 1, spd: 0.0068, scale: 0.85, zig: 1.5, pts: 200 }
+      ],
+      target: 10,
+      palette: ['#f0b849', '#b83b28', '#e6d3a7'],
+      curator: '🎨 살바도르 달리 — 녹아내리는 시계의 광장을 지나 대성당 내부로 전진하세요!'
+    },
+    {
+      name: '제2-2장 · 스페인 대성당 내부 (달리)',
+      bgSrc: 'spain_dali.png',
+      bgSrcReal: 'spain_indoor.png',
+      zombies: [
+        { src: 'zombie_dali.png', hp: 3, spd: 0.0042, scale: 1.05, zig: 0.5, pts: 150 },
+        { src: 'zombie_runner_dali.png', hp: 2, spd: 0.0072, scale: 0.88, zig: 1.8, pts: 260 }
+      ],
+      target: 12,
+      palette: ['#f0b849', '#c93828', '#f5e1b5'],
+      curator: '⛪ 초현실주의 대성당 회랑 — 지그재그로 빠르게 돌진하는 기어오는 러너 좀비를 조심하세요!'
+    }
+  ];
+
+  const IMGS = {};
+  STAGES.forEach((s, idx) => {
+    const bg = new Image(); bg.src = s.bgSrcReal || s.bgSrc;
+    const zImgs = s.zombies.map(z => { const im = new Image(); im.src = z.src; return im; });
+    IMGS[idx] = { bg, zImgs };
+  });
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 380, H = 520;
+
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width || 380; H = r.height || 520;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let running = false, stageIdx = 0, kills = 0, score = 0, hp = 5, ammo = 6, reloading = 0;
+  let zombies = [], particles = [], floats = [], aim = { x: W / 2, y: H / 2, flash: 0 }, shake = 0, hurtFlash = 0, spawnT = 0;
+
+  function renderHud() {
+    const st = STAGES[stageIdx];
+    document.getElementById('stageTitle').textContent = st.name;
+    document.getElementById('stageSub').textContent = `목표 격퇴: ${kills} / ${st.target}`;
+    document.getElementById('scoreTxt').textContent = `${score} PTS`;
+    document.getElementById('hpTxt').textContent = '♥ '.repeat(Math.max(0, hp)).trim();
+
+    const row = document.getElementById('ammoRow');
+    row.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const d = document.createElement('div');
+      d.className = 'bullet-dot' + (i >= ammo ? ' used' : '');
+      row.appendChild(d);
+    }
+  }
+
+  function startStage(idx) {
+    stageIdx = idx; kills = 0; ammo = 6; reloading = 0;
+    zombies = []; particles = []; floats = []; spawnT = 20;
+    running = true;
+    document.getElementById('overlay').classList.add('hidden');
+    renderHud();
+  }
+
+  document.getElementById('btnStart').addEventListener('click', () => {
+    if (hp <= 0 || stageIdx >= STAGES.length) {
+      score = 0; hp = 5; startStage(0);
+    } else {
+      startStage(stageIdx);
+    }
+  });
+
+  function triggerReload() {
+    if (!running || reloading > 0 || ammo === 6) return;
+    reloading = 35;
+    floats.push({ x: W / 2, y: H - 50, txt: 'RELOADING...', col: '#ffd970', life: 1 });
+  }
+  document.getElementById('btnReload').addEventListener('click', triggerReload);
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!running) return;
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    aim.x = mx; aim.y = my;
+
+    if (reloading > 0) return;
+    if (ammo <= 0) { triggerReload(); return; }
+
+    ammo--;
+    aim.flash = 5;
+    shake = 5;
+    renderHud();
+
+    const pal = STAGES[stageIdx].palette;
+    // Check hit front-to-back (largest z first)
+    const sorted = [...zombies].sort((a, b) => b.z - a.z);
+    let hitAny = false;
+    for (const zb of sorted) {
+      const sp = IMGS[stageIdx].zImgs[zb.kind];
+      const aspect = (sp.naturalWidth || 150) / (sp.naturalHeight || 360);
+      const zh = (55 + zb.z * 250) * zb.scale;
+      const zw = zh * aspect;
+      const sx = W / 2 + zb.lane * (0.25 + zb.z * 0.95) * (W * 0.42);
+      const sy = H * 0.48 + zb.z * (H * 0.34);
+      const visH = zh * zb.rise;
+
+      if (mx >= sx - zw / 2 && mx <= sx + zw / 2 && my >= sy - visH && my <= sy) {
+        hitAny = true;
+        const isHead = my <= sy - zh * 0.68;
+        const dmg = isHead ? 2 : 1;
+        zb.hp -= dmg;
+        zb.hit = 5;
+        for (let k = 0; k < (isHead ? 14 : 7); k++) {
+          const a = Math.random() * Math.PI * 2, sp2 = 1.5 + Math.random() * 4;
+          particles.push({ x: mx, y: my, vx: Math.cos(a) * sp2, vy: Math.sin(a) * sp2, col: isHead ? '#ff4d4d' : pal[k % pal.length], sz: 3 + Math.random() * 4, life: 1 });
+        }
+        floats.push({ x: mx, y: my - 10, txt: isHead ? `HEADSHOT! +${zb.pts * 2}` : `HIT! +${zb.pts}`, col: isHead ? '#ff6b6b' : '#ffd970', life: 1 });
+        score += isHead ? zb.pts * 2 : zb.pts;
+
+        if (zb.hp <= 0) {
+          zombies = zombies.filter(item => item !== zb);
+          kills++;
+          if (kills >= STAGES[stageIdx].target) {
+            running = false;
+            if (stageIdx + 1 < STAGES.length) {
+              stageIdx++;
+              document.getElementById('ovTitle').textContent = `${STAGES[stageIdx - 1].name} 클리어!`;
+              document.getElementById('ovDesc').textContent = `다음 도시로 이동합니다: ${STAGES[stageIdx].name}`;
+              document.getElementById('ovCurator').innerHTML = STAGES[stageIdx].curator;
+              document.getElementById('btnStart').textContent = '다음 명화로 이동 →';
+              document.getElementById('overlay').classList.remove('hidden');
+            } else {
+              document.getElementById('ovTitle').textContent = '미술관 아포칼립스 정복!';
+              document.getElementById('ovDesc').textContent = `파리(반 고흐)와 스페인(달리)을 모두 지켜냈습니다! 최종 점수: ${score} PTS`;
+              document.getElementById('ovCurator').innerHTML = '🏆 세계의 명화 도시들이 다시 고요한 예술로 돌아왔습니다.';
+              document.getElementById('btnStart').textContent = '처음부터 다시 도전';
+              stageIdx = STAGES.length;
+              document.getElementById('overlay').classList.remove('hidden');
+            }
+          }
+        }
+        renderHud();
+        break;
+      }
+    }
+    if (!hitAny) {
+      for (let k = 0; k < 4; k++) {
+        particles.push({ x: mx, y: my, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3, col: '#ddd', sz: 2, life: 0.7 });
+      }
+    }
+  });
+
+  function loop() {
+    requestAnimationFrame(loop);
+    ctx.save();
+    if (shake > 0) { shake--; ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8); }
+
+    const stIdx = Math.min(stageIdx, STAGES.length - 1);
+    const bg = IMGS[stIdx].bg;
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      const walkT = performance.now() * 0.004;
+      const walkZoom = running ? 1.04 + (kills / STAGES[stIdx].target) * 0.14 + Math.sin(walkT) * 0.008 : 1.02;
+      const bobX = running ? Math.cos(walkT * 0.7) * 5 : 0;
+      const bobY = running ? Math.abs(Math.sin(walkT)) * 4 : 0;
+      const scale = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * walkZoom;
+      const dw = bg.naturalWidth * scale, dh = bg.naturalHeight * scale;
+      ctx.drawImage(bg, (W - dw) / 2 + bobX, (H - dh) / 2 + bobY, dw, dh);
+    } else {
+      ctx.fillStyle = '#120e20'; ctx.fillRect(0, 0, W, H);
+    }
+
+    if (running) {
+      if (reloading > 0) { reloading--; if (reloading === 0) { ammo = 6; renderHud(); } }
+
+      spawnT--;
+      if (spawnT <= 0 && zombies.length < 5) {
+        spawnT = 44;
+        const zDefs = STAGES[stIdx].zombies;
+        const kind = Math.random() < 0.62 ? 0 : 1;
+        const zd = zDefs[kind];
+        const sRoll = Math.random();
+        let spawnType = 'center', initLane = (Math.random() - 0.5) * 1.2, initZ = 0.05, initRise = 1;
+        if (sRoll < 0.34) {
+          spawnType = Math.random() < 0.5 ? 'pillar_L' : 'pillar_R';
+          initLane = spawnType === 'pillar_L' ? -1.15 : 1.15;
+          initZ = 0.25 + Math.random() * 0.22;
+        } else if (sRoll < 0.66) {
+          spawnType = 'floor';
+          initLane = (Math.random() - 0.5) * 1.1;
+          initZ = 0.38 + Math.random() * 0.22;
+          initRise = 0.08;
+        }
+        zombies.push({
+          kind,
+          spawnType,
+          targetLane: (Math.random() - 0.5) * 0.75,
+          lane: initLane,
+          z: initZ,
+          rise: initRise,
+          age: Math.floor(Math.random() * 40),
+          speed: zd.spd + Math.random() * 0.0012,
+          hp: zd.hp,
+          scale: zd.scale,
+          zig: zd.zig,
+          pts: zd.pts,
+          hit: 0
+        });
+      }
+
+      zombies.sort((a, b) => a.z - b.z);
+      zombies = zombies.filter(zb => {
+        zb.age++;
+        if (zb.spawnType === 'floor' && zb.rise < 1) {
+          zb.rise = Math.min(1, zb.rise + 0.032);
+          zb.z += zb.speed * 0.2;
+        } else {
+          if (zb.spawnType === 'pillar_L' || zb.spawnType === 'pillar_R') {
+            zb.lane += (zb.targetLane - zb.lane) * 0.055;
+          }
+          zb.z += zb.speed;
+        }
+        if (zb.zig > 0 && zb.rise >= 1) zb.lane = Math.max(-0.85, Math.min(0.85, zb.lane + Math.sin(zb.age * 0.09) * 0.015 * zb.zig));
+        if (zb.hit > 0) zb.hit--;
+        const sp = IMGS[stIdx].zImgs[zb.kind];
+        const aspect = (sp.naturalWidth || 150) / (sp.naturalHeight || 360);
+        const zh = (55 + zb.z * 250) * zb.scale;
+        const zw = zh * aspect;
+        const sx = W / 2 + zb.lane * (0.25 + zb.z * 0.95) * (W * 0.42);
+        const sy = H * 0.48 + zb.z * (H * 0.34);
+
+        ctx.save();
+        if (zb.hit > 0) ctx.filter = 'brightness(2.3)';
+        // Floor emergence clip
+        if (zb.rise < 1) {
+          ctx.beginPath();
+          ctx.rect(sx - zw * 0.8, sy - zh * zb.rise, zw * 1.6, zh * zb.rise);
+          ctx.clip();
+        }
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.beginPath(); ctx.ellipse(sx, sy, zw * 0.4, zh * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (sp && sp.complete && sp.naturalWidth > 0) {
+          const limp = Math.sin(zb.age * 0.16);
+          const bounce = Math.abs(Math.sin(zb.age * 0.16)) * (zh * 0.035);
+          const iw = sp.naturalWidth, ih = sp.naturalHeight;
+          const splitY = ih * 0.52;
+          const lowerH = zh * 0.48;
+          const upperH = zh * 0.54;
+
+          // Lower body (legs stepping/swaying)
+          ctx.save();
+          ctx.translate(sx, sy - bounce * 0.4);
+          ctx.transform(1, 0, limp * 0.09, 1, 0, 0);
+          ctx.drawImage(sp, 0, splitY, iw, ih - splitY, -zw / 2, -lowerH, zw, lowerH);
+          ctx.restore();
+
+          // Upper body (torso/head/arms lunging & wobbling)
+          ctx.save();
+          ctx.translate(sx + limp * (zw * 0.04), sy - lowerH + 3 - bounce);
+          ctx.rotate(limp * 0.11);
+          const stretch = 1 + Math.sin(zb.age * 0.32) * 0.04;
+          ctx.drawImage(sp, 0, 0, iw, splitY, -zw / 2, -upperH * stretch, zw, upperH * stretch);
+          ctx.restore();
+        }
+        ctx.filter = 'none';
+        ctx.restore();
+
+        if (zb.z >= 1.0) {
+          hp--; hurtFlash = 0.65; shake = 12; renderHud();
+          if (hp <= 0) {
+            running = false;
+            document.getElementById('ovTitle').textContent = '명화 속으로 추락…';
+            document.getElementById('ovDesc').textContent = `좀비의 습격을 막아내지 못했습니다. 최종 점수: ${score} PTS`;
+            document.getElementById('btnStart').textContent = '다시 도전하기';
+            document.getElementById('overlay').classList.remove('hidden');
+          }
+          return false;
+        }
+        return true;
+      });
+    }
+
+    particles = particles.filter(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= 0.04;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      return p.life > 0;
+    });
+
+    floats = floats.filter(f => {
+      f.y -= 1.2; f.life -= 0.03;
+      ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.col;
+      ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(f.txt, f.x, f.y);
+      ctx.globalAlpha = 1;
+      return f.life > 0;
+    });
+
+    // Crosshair & muzzle flash
+    if (aim.flash > 0) {
+      aim.flash--;
+      const fg = ctx.createRadialGradient(aim.x, aim.y, 2, aim.x, aim.y, 32);
+      fg.addColorStop(0, 'rgba(255,245,180,0.95)'); fg.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(aim.x, aim.y, 32, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255, 217, 112, 0.85)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(aim.x, aim.y, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(aim.x - 22, aim.y); ctx.lineTo(aim.x - 8, aim.y);
+    ctx.moveTo(aim.x + 8, aim.y); ctx.lineTo(aim.x + 22, aim.y);
+    ctx.moveTo(aim.x, aim.y - 22); ctx.lineTo(aim.x, aim.y - 8);
+    ctx.moveTo(aim.x, aim.y + 8); ctx.lineTo(aim.x, aim.y + 22);
+    ctx.stroke();
+
+    if (hurtFlash > 0) {
+      ctx.fillStyle = `rgba(220, 20, 20, ${hurtFlash})`;
+      ctx.fillRect(0, 0, W, H);
+      hurtFlash -= 0.04;
+    }
+
+    ctx.restore();
+  }
+
+  renderHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

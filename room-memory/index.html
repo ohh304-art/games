@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>내 방에서 사라진 물건 찾기</title>
+<style>
+:root {
+  --bg: #111319;
+  --panel: #1a1e29;
+  --gold: #f0c258;
+  --gold-soft: #ffe8a3;
+  --text: #f4f1ea;
+  --muted: #a2abc0;
+  --ok: #3dd6a5;
+  --bad: #ff5c6c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Pretendard', -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #1f2536 0%, #0d0f15 72%);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 12px 26px;
+}
+.app { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
+
+.header {
+  background: linear-gradient(135deg, #1d2233, #272d42);
+  border: 1.5px solid rgba(240, 194, 88, 0.45);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.header h1 { font-family: 'Hahmlet', serif; font-size: 1.08rem; color: var(--gold-soft); }
+.header p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.score-pill {
+  background: rgba(10,12,18,0.65); border: 1px solid rgba(240,194,88,0.35);
+  border-radius: 999px; padding: 5px 11px; font-size: 0.8rem; font-weight: 800; color: var(--gold);
+}
+
+.status-bar {
+  background: var(--panel); border-radius: 14px; padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.status-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; }
+.phase-badge {
+  padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800;
+  background: rgba(240,194,88,0.16); color: var(--gold-soft);
+}
+.phase-badge.find { background: rgba(61,214,165,0.18); color: var(--ok); }
+.timer-track { width: 100%; height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f0c258, #ffe8a3); transition: width 0.08s linear; }
+
+.photo-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  border-radius: 16px; overflow: hidden;
+  border: 2px solid rgba(240,194,88,0.45);
+  background: #0b0d13;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+}
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-tag {
+  position: absolute; top: 10px; left: 10px;
+  background: rgba(10, 12, 18, 0.78); backdrop-filter: blur(4px);
+  border: 1px solid rgba(240,194,88,0.4); color: var(--gold-soft);
+  padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+}
+
+.curtain {
+  position: absolute; inset: 0; background: #131622;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Hahmlet', serif; font-size: 1.08rem; color: var(--gold-soft);
+}
+
+.panel {
+  background: var(--panel); border-radius: 16px; padding: 12px;
+  border: 1.5px solid rgba(61,214,165,0.3);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.panel-title { font-size: 0.9rem; font-weight: 800; color: var(--ok); text-align: center; }
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.choice-btn {
+  padding: 13px 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.16);
+  color: var(--text); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+.choice-btn:active { transform: scale(0.97); }
+.choice-btn.correct { background: rgba(61,214,165,0.22); border-color: var(--ok); color: var(--ok); }
+.choice-btn.wrong { background: rgba(255,92,108,0.2); border-color: var(--bad); color: #ff8f9b; }
+
+.feedback {
+  padding: 10px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; text-align: center;
+}
+.feedback.ok { background: rgba(61,214,165,0.15); color: var(--ok); border: 1px solid rgba(61,214,165,0.35); }
+.feedback.bad { background: rgba(255,92,108,0.15); color: #ff8f9b; border: 1px solid rgba(255,92,108,0.35); }
+
+.btn {
+  width: 100%; padding: 13px; border-radius: 12px; border: none;
+  background: linear-gradient(135deg, #f0c258, #d49b2a);
+  color: #161108; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+}
+.btn.secondary {
+  background: rgba(255,255,255,0.08); color: var(--text);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.result-card {
+  background: linear-gradient(160deg, #1d2233, #141824);
+  border: 1.5px solid var(--gold); border-radius: 18px;
+  padding: 20px 16px; text-align: center; display: flex; flex-direction: column; gap: 10px;
+}
+.result-card h2 { font-family: 'Hahmlet', serif; color: var(--gold-soft); font-size: 1.35rem; }
+.result-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div>
+      <h1>🛋️ 내 방에서 사라진 물건 찾기</h1>
+      <p>방 사진을 기억하고 감쪽같이 없어진 1개를 맞혀보세요</p>
+    </div>
+    <div class="score-pill" id="scorePill">0 / 4</div>
+  </header>
+
+  <div class="status-bar" id="statusBar">
+    <div class="status-top">
+      <span id="roundTitle">1단계 · 방 구석구석 기억하기</span>
+      <span class="phase-badge" id="phaseBadge">기억 시간</span>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+  </div>
+
+  <div class="photo-frame" id="photoFrame">
+    <img id="roomImg" src="room_orig.png" alt="서재 방 사진">
+    <div class="photo-tag" id="photoTag">원본 서재</div>
+  </div>
+
+  <div id="actionArea"></div>
+</div>
+
+<script>
+const ROUNDS = [
+  { img: 'room_no_mug.png', answer: '빨간 머그컵', choices: ['빨간 머그컵', '벽시계', '탁상 달력', '선반 책 더미'] },
+  { img: 'room_no_clock.png', answer: '벽시계', choices: ['초록 화분', '벽시계', '뿔테 안경', '펜꽂이'] },
+  { img: 'room_no_plant.png', answer: '초록 화분', choices: ['노트북', '탁상 달력', '초록 화분', '빨간 머그컵'] },
+  { img: 'room_no_glasses.png', answer: '뿔테 안경', choices: ['선반 책 더미', '펜꽂이', '벽시계', '뿔테 안경'] }
+];
+
+let order = [];
+let idx = 0;
+let score = 0;
+let timerId = null;
+let answered = false;
+
+const scorePill = document.getElementById('scorePill');
+const statusBar = document.getElementById('statusBar');
+const roundTitle = document.getElementById('roundTitle');
+const phaseBadge = document.getElementById('phaseBadge');
+const timerFill = document.getElementById('timerFill');
+const photoFrame = document.getElementById('photoFrame');
+const roomImg = document.getElementById('roomImg');
+const photoTag = document.getElementById('photoTag');
+const actionArea = document.getElementById('actionArea');
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  order = shuffle(ROUNDS);
+  idx = 0;
+  score = 0;
+  scorePill.textContent = `0 / ${order.length}`;
+  statusBar.style.display = 'flex';
+  photoFrame.style.display = 'block';
+  startRound();
+}
+
+function startRound() {
+  clearInterval(timerId);
+  answered = false;
+  roundTitle.textContent = `${idx + 1}단계 / ${order.length} · 방 안을 기억하세요`;
+  phaseBadge.textContent = '기억 시간';
+  phaseBadge.className = 'phase-badge';
+
+  roomImg.src = 'room_orig.png';
+  photoTag.textContent = '원본 서재 사진';
+
+  actionArea.innerHTML = `<button class="btn secondary" id="skipBtn" type="button">다 외웠어요 · 바로 문제 풀기</button>`;
+  document.getElementById('skipBtn').onclick = showQuestion;
+
+  const dur = 5000;
+  const start = performance.now();
+  timerFill.style.width = '100%';
+  timerId = setInterval(() => {
+    const el = performance.now() - start;
+    timerFill.style.width = `${Math.max(0, 100 - (el / dur) * 100)}%`;
+    if (el >= dur) {
+      clearInterval(timerId);
+      showQuestion();
+    }
+  }, 50);
+}
+
+function showQuestion() {
+  clearInterval(timerId);
+  timerFill.style.width = '0%';
+  phaseBadge.textContent = '사라진 물건 찾기';
+  phaseBadge.className = 'phase-badge find';
+  roundTitle.textContent = `${idx + 1}단계 · 무엇이 감쪽같이 사라졌을까요?`;
+
+  const curtain = document.createElement('div');
+  curtain.className = 'curtain';
+  curtain.textContent = '방 안의 물건 하나가 사라졌습니다…';
+  photoFrame.appendChild(curtain);
+  actionArea.innerHTML = '';
+
+  const cur = order[idx];
+  const opts = shuffle(cur.choices);
+
+  setTimeout(() => {
+    curtain.remove();
+    roomImg.src = cur.img;
+    photoTag.textContent = '변화된 서재 사진';
+
+    actionArea.innerHTML = `
+      <div class="panel">
+        <div class="panel-title">위 방 사진에서 사라진 물건은 무엇인가요?</div>
+        <div class="choices">
+          ${opts.map(c => `<button class="choice-btn" data-val="${c}" type="button">${c}</button>`).join('')}
+        </div>
+        <div id="fbSlot"></div>
+      </div>
+    `;
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => checkAnswer(btn.dataset.val, btn));
+    });
+  }, 450);
+}
+
+function checkAnswer(val, btnEl) {
+  if (answered) return;
+  answered = true;
+  const cur = order[idx];
+  const fb = document.getElementById('fbSlot');
+
+  if (val === cur.answer) {
+    score++;
+    scorePill.textContent = `${score} / ${order.length}`;
+    btnEl.classList.add('correct');
+    fb.innerHTML = `<div class="feedback ok">⭕ 정답! 《${cur.answer}》이(가) 사라졌어요!</div>`;
+  } else {
+    btnEl.classList.add('wrong');
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.dataset.val === cur.answer) b.classList.add('correct');
+    });
+    fb.innerHTML = `<div class="feedback bad">❌ 아쉽습니다! 사라진 물건은 《${cur.answer}》였어요.</div>`;
+  }
+
+  let showingOrig = false;
+  const btnRow = document.createElement('div');
+  btnRow.style.display = 'grid';
+  btnRow.style.gridTemplateColumns = '1fr 1fr';
+  btnRow.style.gap = '8px';
+  btnRow.innerHTML = `
+    <button class="btn secondary" id="toggleBtn" type="button">👀 원본과 비교하기</button>
+    <button class="btn" id="nextBtn" type="button">${idx + 1 >= order.length ? '결과 보기' : '다음 단계 →'}</button>
+  `;
+  fb.after(btnRow);
+
+  document.getElementById('toggleBtn').onclick = () => {
+    showingOrig = !showingOrig;
+    roomImg.src = showingOrig ? 'room_orig.png' : cur.img;
+    photoTag.textContent = showingOrig ? '원본 서재 사진 (물건 있음!)' : '변화된 서재 사진 (사라짐!)';
+    document.getElementById('toggleBtn').textContent = showingOrig ? '🔍 사라진 사진 보기' : '👀 원본과 비교하기';
+  };
+  document.getElementById('nextBtn').onclick = () => {
+    idx++;
+    if (idx >= order.length) finishGame();
+    else startRound();
+  };
+}
+
+function finishGame() {
+  statusBar.style.display = 'none';
+  photoFrame.style.display = 'none';
+  const msg = score === order.length
+    ? '🏆 완벽한 관찰력! 내 방의 모든 디테일을 꿰뚫어 보셨어요.'
+    : (score >= 3 ? '✨ 예리한 눈썰미! 작은 변화도 놓치지 않으시네요.' : '👍 한 번 더 살펴보면 금세 다 보이실 거예요!');
+  actionArea.innerHTML = `
+    <div class="result-card">
+      <h2>최종 점수 ${score} / ${order.length}</h2>
+      <p>${msg}</p>
+      <button class="btn" id="reBtn" type="button">🔄 다시 도전하기</button>
+    </div>
+  `;
+  document.getElementById('reBtn').onclick = startGame;
+}
+
+startGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오아재의 AI 게임 놀이터</title>
+<meta property="og:title" content="오아재의 AI 게임 놀이터">
+<meta property="og:description" content="서백제 해상 제국부터 명화 기억력 게임까지, 오아재가 직접 기획한 6종의 웹 게임 컬렉션!">
+<meta property="og:image" content="baekje-370-hybrid/fortress.png">
+<style>
+:root {
+  --bg: #0c1018;
+  --card: #161c2b;
+  --gold: #f0c258;
+  --gold-soft: #ffe8a3;
+  --text: #f3f1eb;
+  --muted: #9aa4bc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  background: radial-gradient(circle at top, #1b2438 0%, #090c12 75%);
+  color: var(--text);
+  min-height: 100dvh;
+  padding: 24px 16px 48px;
+}
+.wrap { max-width: 820px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 28px; }
+header .badge {
+  display: inline-block; padding: 5px 12px; border-radius: 999px;
+  background: rgba(240,194,88,0.14); border: 1px solid rgba(240,194,88,0.4);
+  color: var(--gold-soft); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;
+}
+header h1 { font-size: 1.7rem; color: var(--gold-soft); letter-spacing: -0.02em; }
+header p { font-size: 0.92rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid rgba(240,194,88,0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  text-decoration: none; color: inherit;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+  transition: transform 0.16s, border-color 0.16s;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #0e131e; display: block; }
+.body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.tag { font-size: 0.72rem; font-weight: 800; color: var(--gold); }
+.title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.desc { font-size: 0.84rem; color: var(--muted); line-height: 1.45; flex: 1; }
+.play {
+  margin-top: 8px; display: inline-block; text-align: center;
+  padding: 9px 12px; border-radius: 10px;
+  background: linear-gradient(135deg, #f0c258, #d49b2a);
+  color: #161108; font-weight: 800; font-size: 0.86rem;
+}
+footer { text-align: center; margin-top: 34px; font-size: 0.8rem; color: #6e778c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">오아재의 AI Story · 미니게임 컬렉션</div>
+    <h1>🎮 오아재의 AI 게임 놀이터</h1>
+    <p>역사 전략과 해상 아케이드, 명화·일상 기억력 게임까지<br>모바일과 PC에서 바로 실행되는 6종의 웹 게임입니다.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="./baekje-370-hybrid/">
+      <img class="thumb" src="./baekje-370-hybrid/fortress.png" alt="백제 370">
+      <div class="body">
+        <span class="tag">전략 + 해전 통합판</span>
+        <div class="title">⚓ 백제 370 : 해상 제국 서바이벌</div>
+        <p class="desc">7대 국정 지표를 조율하는 3지선다 장계와 실시간 함선 해전을 결합한 대표작</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./seobaekje-chronicle/">
+      <img class="thumb" src="./seobaekje-chronicle/diplomacy.png" alt="서백제 연대기">
+      <div class="body">
+        <span class="tag">역사 서사 선택형</span>
+        <div class="title">🏯 서백제 연대기 : 진평군의 선택</div>
+        <p class="desc">금동 천칭 밸런스와 38개 연쇄 사건, 세력 지도로 즐기는 요서 백제 경영기</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./seobaekje-naval-arcade/">
+      <img class="thumb" src="./baekje-370-hybrid/fleet.png" alt="서백제 누선 해전">
+      <div class="body">
+        <span class="tag">레트로 해전 아케이드</span>
+        <div class="title">⛵ 서백제 누선 해전</div>
+        <p class="desc">3D 파도 위를 가르는 한선과 불화살, S자 편대 돌입에 맞서는 오락실 슈팅</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./memory-gallery/">
+      <img class="thumb" src="./memory-gallery/card_1.png" alt="사라진 그림을 찾아라">
+      <div class="body">
+        <span class="tag">두뇌 트레이닝</span>
+        <div class="title">🖼️ 사라진 그림을 찾아라</div>
+        <p class="desc">2장에서 12장까지 늘어나는 명화·고미술 중 사라진 1장을 찾아내는 기억력 게임</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./room-memory/">
+      <img class="thumb" src="./room-memory/room_orig.png" alt="내 방에서 사라진 물건 찾기">
+      <div class="body">
+        <span class="tag">공간 관찰 기억력</span>
+        <div class="title">🛋️ 내 방에서 사라진 물건 찾기</div>
+        <p class="desc">방 구석구석을 기억한 뒤 감쪽같이 없어진 물건 하나를 맞히는 관찰력 테스트</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+
+    <a class="card" href="./canvas-apocalypse/">
+      <img class="thumb" src="./canvas-apocalypse/paris_vangogh.png" alt="명화 아포칼립스">
+      <div class="body">
+        <span class="tag">실험작 · 1인칭 슈팅</span>
+        <div class="title">🧟 명화 아포칼립스 : 파리·스페인</div>
+        <p class="desc">고흐의 파리와 달리의 스페인을 누비며 명화 좀비를 상대하는 1인칭 건슈팅</p>
+        <span class="play">게임 시작하기 →</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>© ohh304-art · Made with 오아재</footer>
+</div>
+</body>
+</html>
