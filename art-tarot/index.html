@@ -354,6 +354,111 @@
     text-align: center; font-size: 11.5px; color: rgba(200,191,168,0.62);
     margin-top: 18px; line-height: 1.5;
   }
+
+  /* Philosopher Switcher */
+  .phil-section {
+    margin: 16px 0 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(10, 10, 28, 0.72);
+    border: 1px solid rgba(212,175,55,0.28);
+  }
+  .phil-head {
+    font-family: "Hahmlet", serif; font-size: 13px; color: var(--gold-bright);
+    text-align: center; margin-bottom: 9px; letter-spacing: 0.03em;
+  }
+  .phil-bar {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none; justify-content: flex-start;
+  }
+  .phil-bar::-webkit-scrollbar { display: none; }
+  @media (min-width: 580px) { .phil-bar { justify-content: center; } }
+  .p-btn {
+    flex: 0 0 auto; min-height: 36px; padding: 0 12px;
+    border-radius: 999px; border: 1px solid rgba(212,175,55,0.34);
+    background: rgba(24, 20, 48, 0.85); color: var(--muted);
+    font-family: "Hahmlet", serif; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .p-btn.active {
+    background: linear-gradient(135deg, #f3d274, #c59125);
+    color: #161005; border-color: #f7e49c;
+    box-shadow: 0 0 12px rgba(212,175,55,0.35);
+  }
+  .phil-voice {
+    margin-top: 10px; padding: 11px 13px;
+    border-radius: 11px;
+    background: rgba(212,175,55,0.08);
+    border-left: 3px solid var(--gold);
+    font-size: 13.2px; line-height: 1.62; color: #f6eedb;
+  }
+  .phil-voice .pv-name {
+    font-family: "Hahmlet", serif; font-weight: 700; color: var(--gold-bright);
+    margin-bottom: 4px; font-size: 13px;
+  }
+
+  /* Photo Upload Painterly Studio */
+  .photo-btn-row {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin: -8px 0 16px;
+  }
+  .upload-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--gold);
+    background: rgba(34, 24, 62, 0.9); color: var(--gold-bright);
+    font-family: "Hahmlet", serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .upload-label:active { transform: scale(0.97); }
+  #photoCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+  }
+  .art-frame.has-photo #cardImg { opacity: 0; }
+  .art-frame.has-photo #photoCanvas { display: block; }
+  .art-frame.reversed #photoCanvas { transform: rotate(180deg); }
+  .studio-panel {
+    margin: 0 auto 16px; max-width: 420px;
+    padding: 12px 14px; border-radius: 14px;
+    background: rgba(12, 12, 32, 0.86);
+    border: 1px solid rgba(212,175,55,0.34);
+  }
+  .studio-title {
+    font-family: "Hahmlet", serif; font-size: 13px; color: var(--gold-bright);
+    text-align: center; margin-bottom: 10px;
+  }
+  .sl-row {
+    display: grid; grid-template-columns: 58px 1fr 38px; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); margin-bottom: 7px;
+  }
+  .sl-row input[type=range] {
+    width: 100%; accent-color: #d4af37; height: 22px;
+  }
+  .tone-row {
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 8px 0 10px;
+  }
+  .tone-btn {
+    min-height: 30px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid rgba(212,175,55,0.3); background: rgba(24,20,46,0.8);
+    color: var(--ivory); font-size: 11.5px; cursor: pointer;
+  }
+  .tone-btn.active {
+    background: rgba(212,175,55,0.28); border-color: var(--gold-bright); color: var(--gold-bright);
+  }
+  .studio-actions {
+    display: flex; gap: 8px; justify-content: center; margin-top: 6px;
+  }
+  .mini-btn {
+    min-height: 34px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--gold-soft); background: rgba(24,22,48,0.9);
+    color: var(--gold-bright); font-size: 12px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .mini-btn.gold {
+    background: linear-gradient(135deg, #f3d274, #c59125); color: #161005; border-color: #f7e49c;
+  }
+
 </style>
 </head>
 <body>
@@ -363,7 +468,7 @@
   <header>
     <div class="crest">Major Arcana XXII</div>
     <h1>오늘의 명화 타로</h1>
-    <p class="subtitle">클림트 · 고흐 · 무하 · 달리 · 모네 화풍으로 만나는 22장의 인문 타로</p>
+    <p class="subtitle">거장 화풍 22장 · 내 사진 유화 합성 · 철학자 4인 직설 해석</p>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -414,6 +519,7 @@
           <div class="face face-front">
             <div class="art-frame" id="artFrame">
               <img id="cardImg" src="./cards/tarot_00.jpg" alt="타로 카드">
+              <canvas id="photoCanvas" width="600" height="800"></canvas>
               <div class="numeral-badge" id="numBadge">0</div>
             </div>
             <div class="plaque">
@@ -424,6 +530,30 @@
         </div>
       </div>
 
+            <div class="photo-btn-row" id="photoBtnRow">
+        <label class="upload-label" for="photoInput">🖼 내 사진 명화 속 합성</label>
+        <input type="file" id="photoInput" accept="image/*" class="hidden">
+        <button class="upload-label hidden" id="btnToggleStudio" type="button">⚙ 사진 위치 · 유화 조절</button>
+      </div>
+
+      <div id="studioPanel" class="studio-panel hidden">
+        <div class="studio-title">내 얼굴 명화 합성 조절 (기기 내 처리 · 서버 전송 없음)</div>
+        <div class="sl-row"><span>크기</span><input id="slZoom" type="range" min="60" max="220" value="105"><span id="valZoom">105%</span></div>
+        <div class="sl-row"><span>좌우</span><input id="slX" type="range" min="-40" max="40" value="0"><span id="valX">0</span></div>
+        <div class="sl-row"><span>상하</span><input id="slY" type="range" min="-45" max="45" value="-8"><span id="valY">-8</span></div>
+        <div class="sl-row"><span>유화 블렌드</span><input id="slAlpha" type="range" min="45" max="100" value="88"><span id="valAlpha">88%</span></div>
+        <div class="tone-row" id="toneRow">
+          <button class="tone-btn active" data-tone="klimt" type="button">클림트 황금</button>
+          <button class="tone-btn" data-tone="gogh" type="button">고흐 밤빛</button>
+          <button class="tone-btn" data-tone="sepia" type="button">박물관 유화</button>
+          <button class="tone-btn" data-tone="natural" type="button">원색 부드럽게</button>
+        </div>
+        <div class="studio-actions">
+          <button class="mini-btn" id="btnClearPhoto" type="button">원본 명화로</button>
+          <a class="mini-btn gold" id="btnDownloadCard" download="my-art-tarot.png" href="#">완성 카드 저장</a>
+        </div>
+      </div>
+
       <div id="readingBody" class="hidden">
         <div class="report-head">
           <div class="dir-pill up" id="dirPill">정방향 · Upright</div>
@@ -431,7 +561,22 @@
           <p class="report-painter" id="reportPainter">구스타프 클림트 화풍 · 황금 모자이크 에디션</p>
         </div>
 
-        <div class="motto" id="mottoText"></div>
+                <div class="motto" id="mottoText"></div>
+
+        <div class="phil-section">
+          <div class="phil-head">철학자의 시선으로 다시 읽기</div>
+          <div class="phil-bar" id="philBar">
+            <button class="p-btn active" data-phil="none" type="button">기본 인문</button>
+            <button class="p-btn" data-phil="nietzsche" type="button">니체</button>
+            <button class="p-btn" data-phil="schopenhauer" type="button">쇼펜하우어</button>
+            <button class="p-btn" data-phil="kant" type="button">칸트</button>
+            <button class="p-btn" data-phil="wittgenstein" type="button">비트겐슈타인</button>
+          </div>
+          <div class="phil-voice hidden" id="philVoice">
+            <div class="pv-name" id="pvName"></div>
+            <div id="pvText"></div>
+          </div>
+        </div>
 
         <div class="reading-grid">
           <div class="r-box">
@@ -472,7 +617,7 @@
   </section>
 
   <footer>
-    API 비용 없는 오프라인 명화 에디션 · 모든 그림은 5대 거장 화풍으로 제작된 창작 일러스트입니다.
+    API 비용 없는 무료 오프라인 에디션 · 올린 사진은 기기 안에서만 합성되고 외부로 전송되지 않습니다.
   </footer>
 </div>
 
@@ -1102,5 +1247,341 @@ ${info.motto}
   } catch (e) {}
 })();
 </script>
+
+<script>
+const PHIL_META = {
+  nietzsche: {
+    label: "프리드리히 니체 · 힘의 의지와 아모르 파티",
+    intro: (c, rev) => !rev
+      ? `"${c.ko}"의 기운을 두려워하지 말고 그대로 껴안아라. 지금 네 앞에 놓인 이 국면이 영원히 되풀이된다 해도 기꺼이 ‘그렇다!’고 외칠 수 있는가? 남들이 깔아 둔 안전한 길 대신 스스로 가치를 벼리는 하루가 되어야 한다.`
+      : `지금 "${c.ko}"가 거꾸로 선 것은 네 안의 생명력이 잠시 멈칫했기 때문이다. 원망과 변명이라는 낡은 습관을 벗어던져라. 넘어짐조차 너를 더 단단하게 단련하는 망치질로 바꿀 때, 비로소 자유로운 정신이 깨어난다.`
+  },
+  schopenhauer: {
+    label: "아르투어 쇼펜하우어 · 의지와 냉정한 거리두기",
+    intro: (c, rev) => !rev
+      ? `"${c.ko}"가 보여 주는 것은 맹목적 욕망이 잠시 숨을 고르는 드문 틈이다. 기대를 키우면 고통도 같은 비율로 커진다. 오늘 찾아온 호의나 성과조차 차분한 관조자의 눈으로 바라보며, 집착 없이 온전히 누려라.`
+      : `역방향의 "${c.ko}"는 헛된 기대가 낳은 흔들림을 경고한다. 인간을 지치게 하는 것은 사건 자체가 아니라 그것이 내 뜻대로 되기를 바라는 끝없는 의지다. 한 걸음 물러나 소음을 끄고, 고독 속에서 평온의 방패를 되찾아라.`
+  },
+  kant: {
+    label: "임마누엘 칸트 · 정언명령과 자율적 이성",
+    intro: (c, rev) => !rev
+      ? `"${c.ko}"의 국면에서 네가 내려야 할 기준은 단순하다. 오늘 네 선택의 규칙이 모든 사람에게 보편 법칙이 되어도 떳떳한가? 순간의 기분이나 타인의 평가가 아니라, 스스로 세운 이성의 원칙에 따라 행동할 때 진정한 품격이 선다.`
+      : `뒤집힌 "${c.ko}"는 원칙보다 편의나 충동이 앞설 위험을 알린다. 어떤 사람도 내 편의를 위한 수단으로 대하지 말라. 흔들리는 이해관계 속에서도 약속·사실·책임이라는 세 기둥을 바로 세울 때, 비로소 자유로운 주체로 남는다.`
+  },
+  wittgenstein: {
+    label: "루트비히 비트겐슈타인 · 언어의 한계와 명료함",
+    intro: (c, rev) => !rev
+      ? `"${c.ko}"가 가리키는 문제를 복잡하게 말로 부풀리지 마라. 내 언어의 한계가 곧 내 세계의 한계다. 오늘 겪는 상황을 흐릿한 추측 대신 확인된 사실의 문장으로 짧게 다시 적어 보라. 말할 수 있는 것만 분명히 남겨도 절반은 풀린다.`
+      : `역방향의 "${c.ko}"는 잘못 쓰인 말들이 만들어 낸 혼란에 가깝다. 서로 다른 뜻으로 같은 단어를 쓰고 있지는 않은지 점검하라. 억지로 해석을 지어내기보다, 말할 수 없는 것에 대해서는 차라리 침묵하며 맑게 지켜볼 때다.`
+  }
+};
+
+const PHIL_NOTES = {
+  0: {
+    nietzsche: ["신선한 망각이야말로 새 창조의 조건이다. 짐을 가볍게 털어 내고 웃으며 첫 발을 내디뎌라.", "무모함과 용기를 구별하라. 벼랑을 향해 뛸 때도 눈을 감아서는 안 된다."],
+    schopenhauer: ["지루함과 불안 사이를 오가는 시계추를 멈추고, 오늘은 호기심이라는 가벼운 시선으로 걸어라.", "모르는 길에 과한 환상을 투사하지 마라. 실망의 씨앗은 언제나 지나친 기대다."],
+    kant: ["자유는 제멋대로 함이 아니라 스스로 세운 법칙 아래에서 출발하는 것이다.", "확인되지 않은 충동에 결정권을 넘기지 마라. 원칙이 먼저다."],
+    wittgenstein: ["새 문장은 아직 쓰이지 않았을 뿐 틀린 것이 아니다. 단, 사실의 바닥부터 짚어라.", "근거 없는 막연한 느낌을 결론처럼 말하지 않는 절제가 필요하다."]
+  },
+  1: {
+    nietzsche: ["재료는 이미 충분하다. 흩어진 조각에 너만의 서명을 새겨 하나의 작품으로 만들어라.", "재주가 목적이 되지 않게 하라. 화려한 손기술보다 본질의 불꽃이 중요하다."],
+    schopenhauer: ["능력이 클수록 욕심도 번진다. 오늘은 꼭 필요한 한 가지에만 의지를 모아라.", "과장된 선전과 말의 장식에 속지 마라. 본질을 투시하는 눈이 방패다."],
+    kant: ["지식을 수단이 아닌 정직한 행위의 도구로 쓸 때 비로소 설득력이 생긴다.", "그럴듯한 포장보다 보편적으로 검증 가능한 투명한 근거를 제시하라."],
+    wittgenstein: ["모호한 아이디어를 명확한 한 줄의 문장으로 바꿀 때 실행의 문이 열린다.", "언어가 겉돌면 행동도 흩어진다. 개념을 깎아 덜어 내라."]
+  },
+  2: {
+    nietzsche: ["군중의 함성에서 한 걸음 떨어져라. 가장 깊은 지혜는 언제나 조용한 산책에서 태어난다.", "침묵이 두려움이 되지 않게 하라. 숨겨 둔 질문은 결국 날을 세워 돌아온다."],
+    schopenhauer: ["세상의 번잡함을 잠시 등지고 내면의 거울을 닦아라. 고독은 지성인의 사치이자 약이다.", "스스로 만든 상상의 그림자와 싸우지 마라. 사실은 훨씬 단순하다."],
+    kant: ["성급한 단정을 유보하고 충분한 근거가 모일 때까지 이성의 법정을 열어 두라.", "감추어진 전제가 있다면 수면 위로 꺼내 보편적 기준으로 점검하라."],
+    wittgenstein: ["말할 수 없는 것에 대해서는 침묵하라. 억지로 설명하지 않아도 통하는 진실이 있다.", "묻지 않고 짐작만 하는 것은 잘못된 언어 게임을 계속하는 일이다."]
+  },
+  6: {
+    nietzsche: ["진정한 사랑은 서로를 묶는 쇠사슬이 아니라, 두 개의 별이 같은 궤도를 돌며 더 밝아지는 일이다.", "둘 다 취하려다 미지근한 타협에 빠지지 마라. 가장 뜨겁게 긍정할 하나를 택하라."],
+    schopenhauer: ["연민과 존중이 곁들여진 연결만이 욕망이 식은 뒤에도 오래 남는다.", "서로에게 완벽한 구원을 기대하지 마라. 인간은 본래 각자 불완전하다."],
+    kant: ["상대를 결코 내 만족을 위한 수단으로 대하지 말고 언제나 존엄한 목적으로 대우하라.", "약속의 무게를 감정보다 높게 두라. 신뢰는 원칙에서 자란다."],
+    wittgenstein: ["서로가 같은 단어를 쓰고 있는지 확인하라. 오해의 대부분은 뜻의 어긋남에서 온다.", "애매한 여운으로 책임을 미루지 말고 바라는 바를 명료하게 건네라."]
+  },
+  9: {
+    nietzsche: ["동굴의 고요 속에서 벼린 생각이라야 시장통의 소음에 휩쓸리지 않는다.", "스스로를 세상에서 완전히 가두면 고독은 무기력이 된다. 등불을 들고 다시 내려오라."],
+    schopenhauer: ["타인과의 마찰을 줄이는 가장 확실한 방법은 적절한 거리와 풍부한 내면이다.", "쓸데없는 되새김질은 스스로에게 주는 형벌이다. 가끔은 햇볕 아래로 걸어 나오라."],
+    kant: ["홀로 서서 스스로의 이성으로 판단하는 용기, 그것이 계몽의 첫걸음이다.", "혼자만의 논리가 독단으로 흐르지 않게 가끔은 타인의 관점으로 검증하라."],
+    wittgenstein: ["문제를 푸는 대신, 문제를 낳은 잘못된 질문 자체를 녹여 버리는 조용한 시간이다.", "머릿속 독백만 길어지면 같은 문장을 맴돌 뿐이다. 짧은 대화로 매듭을 풀어라."]
+  },
+  13: {
+    nietzsche: ["탈피하지 못하는 뱀은 죽는다. 낡은 피부를 기꺼이 벗어 던질 때 새로운 계절이 열린다.", "이미 끝난 일에 미련을 쏟지 마라. 그 에너지는 다음 창조를 위한 연료다."],
+    schopenhauer: ["사라짐을 자연의 질서로 받아들이는 순간, 두려움은 뜻밖의 평온으로 바뀐다.", "지나간 집착을 다시 껴안는 것은 스스로 고통을 연장하는 일일 뿐이다."],
+    kant: ["수명이 다한 규칙을 정리하고 더 나은 질서를 세우는 것은 이성의 정당한 갱신이다.", "습관이라는 이름으로 옳지 않은 관행을 유지해서는 안 된다."],
+    wittgenstein: ["한 장의 문장 끝에 마침표를 찍어야 다음 문장을 쓸 수 있다.", "끝난 사건에 새 의미를 억지로 덧칠하지 말고 그대로 닫아 두라."]
+  },
+  17: {
+    nietzsche: ["자기 안에 혼돈을 품고 있어야 춤추는 별을 낳을 수 있다. 희망은 치열함의 다른 이름이다.", "어둠이 길다고 별을 부정하지 마라. 냉소는 언제나 가장 값싼 포기다."],
+    schopenhauer: ["예술과 사유를 바라보는 맑은 시간에는 고통의 소리가 잠시 멎는다. 오늘이 그런 날이다.", "비교가 낳은 열등감은 남의 잣대를 빌려 온 탓이다. 내 별빛의 크기만 보라."],
+    kant: ["내 위의 별이 빛나는 하늘과 내 안의 도덕 법칙, 그 두 경외감을 떠올릴 하루다.", "완벽이 당장 손에 닿지 않아도 올바른 방향을 향한 성실함 자체가 가치다."],
+    wittgenstein: ["복잡한 세상 속에서도 맑고 단순한 진실 하나가 길을 밝힌다.", "안개가 짙을 때는 멀리 보려 애쓰지 말고 바로 앞 한 걸음만 정확히 디뎌라."]
+  },
+  19: {
+    nietzsche: ["한낮의 태양처럼 그림자가 가장 짧은 순간이다. 기쁨과 활력을 아낌없이 발산하라.", "잠깐 구름이 꼈다고 불평하지 마라. 그 그늘이 오히려 눈부심을 돋보이게 한다."],
+    schopenhauer: ["고통이 없는 오늘 같은 맑은 하루를 그 자체로 온전히 감사하라.", "과한 들뜸은 곧 피로를 부른다. 온기를 즐기되 보폭은 차분하게 지켜라."],
+    kant: ["드러내어 떳떳한 선택이야말로 가장 밝고 오래가는 성취를 만든다.", "약속과 기대를 과장하지 말고 지킬 수 있는 정직한 범위를 지켜라."],
+    wittgenstein: ["숨길 것도 꾸밀 것도 없는 투명한 상태다. 있는 그대로의 사실이 가장 아름답다.", "명료한 표현 하나가 긴 변명보다 훨씬 큰 신뢰를 남긴다."]
+  },
+  21: {
+    nietzsche: ["한 바퀴를 온전히 돌았다. 이제 같은 자리가 아니라 더 높은 나선의 출발점에 서 있다.", "마침표를 찍기 직전의 1%를 소홀히 하지 마라. 완성은 마지막 손길에서 결정된다."],
+    schopenhauer: ["채움과 비움이 균형을 이루는 드문 충만함이다. 서두르지 말고 여운을 음미하라.", "끝나지 않은 작은 미련 하나가 전체의 평온을 흔들 수 있다. 담담히 매듭지어라."],
+    kant: ["목적과 수단, 의무와 성취가 조화를 이루며 하나의 완전한 구조를 이루는 날이다.", "작은 마무리의 원칙까지 지켜 낼 때 비로소 떳떳한 완결이 된다."],
+    wittgenstein: ["퍼즐의 마지막 조각이 제자리에 맞물려 전체의 그림이 또렷해진다.", "닫히지 않은 문장이 남아 있다면 오늘 짧은 마침표 하나로 정리하라."]
+  }
+};
+
+let currentPhil = "none";
+let userPhotoImg = null;
+let photoTone = "klimt";
+
+function updatePhilView(){
+  const box = document.getElementById("philVoice");
+  if (!currentDraw || currentPhil === "none") {
+    box.classList.add("hidden");
+    return;
+  }
+  const { card, isReversed } = currentDraw;
+  const meta = PHIL_META[currentPhil];
+  const specific = PHIL_NOTES[card.id] && PHIL_NOTES[card.id][currentPhil];
+  const extra = specific ? specific[isReversed ? 1 : 0] : "";
+  document.getElementById("pvName").textContent = meta.label;
+  document.getElementById("pvText").textContent = extra
+    ? `${extra} ${meta.intro(card, isReversed)}`
+    : meta.intro(card, isReversed);
+  box.classList.remove("hidden");
+}
+
+document.querySelectorAll("#philBar .p-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#philBar .p-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentPhil = btn.dataset.phil;
+    updatePhilView();
+  });
+});
+
+// Hook into renderCardReveal so philosopher view & photo composite stay synced
+const _origRenderCardReveal = renderCardReveal;
+renderCardReveal = function(card, isReversed, animateFlip){
+  _origRenderCardReveal(card, isReversed, animateFlip);
+  updatePhilView();
+  if (userPhotoImg) {
+    renderPhotoComposite();
+  }
+};
+
+// Photo Painterly Composite Renderer
+function renderPhotoComposite(){
+  if (!userPhotoImg || !currentDraw) return;
+  const canvas = document.getElementById("photoCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const baseImg = document.getElementById("cardImg");
+
+  const zoom = Number(document.getElementById("slZoom").value) / 100;
+  const offX = Number(document.getElementById("slX").value) / 100;
+  const offY = Number(document.getElementById("slY").value) / 100;
+  const alpha = Number(document.getElementById("slAlpha").value) / 100;
+
+  document.getElementById("valZoom").textContent = `${Math.round(zoom*100)}%`;
+  document.getElementById("valX").textContent = document.getElementById("slX").value;
+  document.getElementById("valY").textContent = document.getElementById("slY").value;
+  document.getElementById("valAlpha").textContent = `${Math.round(alpha*100)}%`;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Draw base masterpiece tarot painting as frame & background
+  if (baseImg.complete && baseImg.naturalWidth > 0) {
+    const scale = Math.max(W / baseImg.naturalWidth, H / baseImg.naturalHeight);
+    const bw = baseImg.naturalWidth * scale;
+    const bh = baseImg.naturalHeight * scale;
+    ctx.drawImage(baseImg, (W - bw)/2, (H - bh)/2, bw, bh);
+  } else {
+    ctx.fillStyle = "#120f24";
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 2. Softly clip an Art Nouveau arch/oval window in the upper-center for the face
+  const cx = W / 2;
+  const cy = H * 0.41;
+  const rx = W * 0.31;
+  const ry = H * 0.27;
+
+  // Offscreen canvas for painterly portrait
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const octx = off.getContext("2d");
+
+  const pScale = Math.max((rx * 2.25) / userPhotoImg.naturalWidth, (ry * 2.25) / userPhotoImg.naturalHeight) * zoom;
+  const pw = userPhotoImg.naturalWidth * pScale;
+  const ph = userPhotoImg.naturalHeight * pScale;
+  const px = cx - pw / 2 + offX * W;
+  const py = cy - ph / 2 + offY * H;
+
+  const filterMap = {
+    klimt: "contrast(1.12) saturate(1.18) sepia(0.32) brightness(1.02)",
+    gogh: "contrast(1.22) saturate(1.38) hue-rotate(-6deg) brightness(0.98)",
+    sepia: "contrast(1.1) saturate(0.75) sepia(0.58) brightness(0.97)",
+    natural: "contrast(1.06) saturate(1.05) brightness(1.02)"
+  };
+  octx.filter = filterMap[photoTone] || filterMap.klimt;
+  octx.drawImage(userPhotoImg, px, py, pw, ph);
+  octx.filter = "none";
+
+  // Color wash overlay to match the master painter mood
+  const washMap = {
+    klimt: "rgba(218, 168, 48, 0.20)",
+    gogh: "rgba(42, 86, 178, 0.22)",
+    sepia: "rgba(140, 92, 48, 0.24)",
+    natural: "rgba(240, 210, 150, 0.08)"
+  };
+  octx.fillStyle = washMap[photoTone] || washMap.klimt;
+  octx.globalCompositeOperation = "soft-light";
+  octx.fillRect(0, 0, W, H);
+  octx.globalCompositeOperation = "source-over";
+
+  // Feathered elliptical alpha mask
+  octx.globalCompositeOperation = "destination-in";
+  const grad = octx.createRadialGradient(cx, cy, Math.min(rx, ry)*0.55, cx, cy, Math.max(rx, ry)*1.08);
+  grad.addColorStop(0, `rgba(0,0,0,${alpha})`);
+  grad.addColorStop(0.68, `rgba(0,0,0,${alpha*0.92})`);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  octx.fillStyle = grad;
+  octx.beginPath();
+  octx.ellipse(cx, cy, rx*1.12, ry*1.12, 0, 0, Math.PI*2);
+  octx.fill();
+
+  ctx.drawImage(off, 0, 0);
+
+  // 3. Subtle museum gold halo ring around portrait
+  ctx.save();
+  ctx.strokeStyle = "rgba(247, 228, 156, 0.72)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx*0.98, ry*0.98, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.38)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx*1.04, ry*1.04, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Fine canvas brushstroke/linen grain overlay
+  ctx.save();
+  ctx.globalAlpha = 0.07;
+  ctx.fillStyle = "#fff4d2";
+  for (let i = 0; i < H; i += 6) ctx.fillRect(0, i, W, 1);
+  ctx.restore();
+
+  // Update download link with full framed poster (art + plaque)
+  try {
+    const out = document.createElement("canvas");
+    out.width = 640; out.height = 940;
+    const g = out.getContext("2d");
+    g.fillStyle = "#0e0b1a";
+    g.fillRect(0, 0, 640, 940);
+    g.strokeStyle = "#d4af37";
+    g.lineWidth = 4;
+    g.strokeRect(12, 12, 616, 916);
+    g.drawImage(canvas, 20, 20, 600, 800);
+    g.fillStyle = "#f7e49c";
+    g.font = "bold 28px serif";
+    g.textAlign = "center";
+    const c = currentDraw.card;
+    g.fillText(`${c.num}. ${c.ko} (${c.en})`, 320, 868);
+    g.fillStyle = "#d2c7af";
+    g.font = "18px sans-serif";
+    const pLabel = currentPhil === "none" ? `${c.painterFull} 화풍 에디션` : `${c.painterFull} 화풍 · ${PHIL_META[currentPhil].label.split("·")[0].trim()} 해석`;
+    g.fillText(pLabel, 320, 902);
+    document.getElementById("btnDownloadCard").href = out.toDataURL("image/png");
+  } catch (e) {}
+
+  document.getElementById("artFrame").classList.add("has-photo");
+}
+
+document.getElementById("photoInput").addEventListener("change", (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      userPhotoImg = img;
+      document.getElementById("btnToggleStudio").classList.remove("hidden");
+      document.getElementById("studioPanel").classList.remove("hidden");
+      renderPhotoComposite();
+      showToast("내 사진이 명화 속에 합성되었어요!");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("btnToggleStudio").addEventListener("click", () => {
+  document.getElementById("studioPanel").classList.toggle("hidden");
+});
+
+["slZoom", "slX", "slY", "slAlpha"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderPhotoComposite);
+});
+
+document.querySelectorAll("#toneRow .tone-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#toneRow .tone-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    photoTone = btn.dataset.tone;
+    renderPhotoComposite();
+  });
+});
+
+document.getElementById("btnClearPhoto").addEventListener("click", () => {
+  userPhotoImg = null;
+  document.getElementById("artFrame").classList.remove("has-photo");
+  document.getElementById("studioPanel").classList.add("hidden");
+  document.getElementById("btnToggleStudio").classList.add("hidden");
+  document.getElementById("photoInput").value = "";
+});
+
+// Include philosopher perspective in copy text
+const origCopyBtn = document.getElementById("btnCopy");
+const newCopyBtn = origCopyBtn.cloneNode(true);
+origCopyBtn.parentNode.replaceChild(newCopyBtn, origCopyBtn);
+newCopyBtn.addEventListener("click", () => {
+  if (!currentDraw) return;
+  const { card, isReversed } = currentDraw;
+  const info = isReversed ? card.rev : card.up;
+  let philBlock = "";
+  if (currentPhil !== "none") {
+    const pv = document.getElementById("pvText").textContent;
+    philBlock = `
+
+[${PHIL_META[currentPhil].label}]
+${pv}`;
+  }
+  const text = `[오늘의 명화 타로] ${card.date}
+✦ ${card.num}. ${card.ko} (${card.en}) — ${isReversed ? "역방향" : "정방향"}
+🎨 ${card.painterFull} 화풍 · ${card.style}
+
+${info.motto}${philBlock}
+
+• 총운: ${info.general}
+• 일·금전: ${info.work}
+• 관계·마음: ${info.rel}
+• 행운: ${card.colorName} / ${card.time} / ${info.act}`;
+  const box = document.getElementById("shareBox");
+  const ta = document.getElementById("shareText");
+  ta.value = text;
+  box.classList.remove("hidden");
+  ta.focus(); ta.select();
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch (e) {}
+  showToast(copied ? "복사됐어요! 카톡에 붙여 넣어 보세요" : "아래 글자를 길게 눌러 복사해 주세요");
+});
+</script>
+
 </body>
 </html>
