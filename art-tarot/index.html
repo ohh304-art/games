@@ -546,7 +546,7 @@
         <div class="sl-row"><span>크기</span><input id="slZoom" type="range" min="60" max="220" value="105"><span id="valZoom">105%</span></div>
         <div class="sl-row"><span>좌우</span><input id="slX" type="range" min="-40" max="40" value="0"><span id="valX">0</span></div>
         <div class="sl-row"><span>상하</span><input id="slY" type="range" min="-45" max="45" value="-8"><span id="valY">-8</span></div>
-        <div class="sl-row"><span>유화 블렌드</span><input id="slAlpha" type="range" min="45" max="100" value="88"><span id="valAlpha">88%</span></div>
+        <div class="sl-row"><span>녹아들기</span><input id="slAlpha" type="range" min="15" max="85" value="48"><span id="valAlpha">48%</span></div>
         <div class="tone-row" id="toneRow">
           <button class="tone-btn active" data-tone="klimt" type="button">클림트 황금</button>
           <button class="tone-btn" data-tone="gogh" type="button">고흐 밤빛</button>
@@ -1378,7 +1378,7 @@ renderCardReveal = function(card, isReversed, animateFlip){
   }
 };
 
-// Photo Painterly Composite Renderer (iOS WebView-safe, no ctx.filter dependency)
+// Photo Painterly Composite Renderer — true canvas melt-in (kills floating sticker look)
 function drawCoverImage(ctx, img, x, y, w, h) {
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
@@ -1398,16 +1398,16 @@ function renderPhotoComposite(){
   const zoom = Number(document.getElementById("slZoom").value) / 100;
   const offX = Number(document.getElementById("slX").value) / 100;
   const offY = Number(document.getElementById("slY").value) / 100;
-  const alpha = Number(document.getElementById("slAlpha").value) / 100;
+  const melt = Number(document.getElementById("slAlpha").value) / 100; // 0.15 ~ 0.85
 
   document.getElementById("valZoom").textContent = `${Math.round(zoom*100)}%`;
   document.getElementById("valX").textContent = document.getElementById("slX").value;
   document.getElementById("valY").textContent = document.getElementById("slY").value;
-  document.getElementById("valAlpha").textContent = `${Math.round(alpha*100)}%`;
+  document.getElementById("valAlpha").textContent = `${Math.round(melt*100)}%`;
 
   ctx.clearRect(0, 0, W, H);
 
-  // 1. Base masterpiece tarot card background
+  // 1. Base masterpiece tarot card painting
   if (baseImg.complete && baseImg.naturalWidth > 0) {
     drawCoverImage(ctx, baseImg, 0, 0, W, H);
   } else {
@@ -1416,105 +1416,100 @@ function renderPhotoComposite(){
     baseImg.addEventListener("load", () => { if (userPhotoImg) renderPhotoComposite(); }, { once: true });
   }
 
-  // Slight museum vignette darkening around portrait zone so user's face blends cleanly
+  // Slightly recede center brightness so portrait integrates naturally into depth
   const cx = W / 2;
-  const cy = H * 0.45;
+  const cy = H * 0.44;
   const rx = W * 0.34;
   const ry = H * 0.31;
 
-  const backHalo = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.5, cx, cy, Math.max(rx, ry) * 1.45);
-  backHalo.addColorStop(0, "rgba(12, 9, 24, 0.78)");
-  backHalo.addColorStop(0.75, "rgba(12, 9, 24, 0.42)");
-  backHalo.addColorStop(1, "rgba(12, 9, 24, 0)");
-  ctx.fillStyle = backHalo;
+  const recess = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.25, cx, cy, Math.max(rx, ry) * 1.4);
+  recess.addColorStop(0, "rgba(18, 12, 28, 0.45)");
+  recess.addColorStop(1, "rgba(18, 12, 28, 0)");
+  ctx.fillStyle = recess;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Clipped oval portrait (works identically on iOS Safari & WKWebView)
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.clip();
+  // 2. Build feathered portrait layer on offscreen canvas (no hard cut edge!)
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const octx = off.getContext("2d");
 
-  ctx.globalAlpha = alpha;
   const iw = userPhotoImg.naturalWidth || userPhotoImg.width;
   const ih = userPhotoImg.naturalHeight || userPhotoImg.height;
-  const pScale = Math.max((rx * 2.08) / iw, (ry * 2.08) / ih) * zoom;
+  const pScale = Math.max((rx * 2.25) / iw, (ry * 2.25) / ih) * zoom;
   const pw = iw * pScale;
   const ph = ih * pScale;
   const px = cx - pw / 2 + offX * W;
   const py = cy - ph / 2 + offY * H;
-  ctx.drawImage(userPhotoImg, px, py, pw, ph);
+  octx.drawImage(userPhotoImg, px, py, pw, ph);
 
-  // Painterly tone glaze (iOS-safe composite instead of ctx.filter)
-  ctx.globalAlpha = 1;
+  // Color tone grading matched to painter mood
   const toneCfg = {
-    klimt:   { c1: "rgba(218, 168, 42, 0.28)", mode: "soft-light", c2: "rgba(255, 224, 130, 0.14)" },
-    gogh:    { c1: "rgba(32, 76, 175, 0.30)",  mode: "soft-light", c2: "rgba(245, 198, 72, 0.16)" },
-    sepia:   { c1: "rgba(130, 82, 38, 0.42)",  mode: "color",      c2: "rgba(212, 175, 55, 0.15)" },
-    natural: { c1: "rgba(245, 215, 155, 0.12)", mode: "soft-light", c2: "rgba(255, 255, 255, 0.05)" }
-  }[photoTone] || { c1: "rgba(218, 168, 42, 0.28)", mode: "soft-light", c2: "rgba(255, 224, 130, 0.14)" };
+    klimt:   { c1: "rgba(214, 162, 38, 0.36)", m1: "soft-light", c2: "rgba(120, 78, 22, 0.22)",  m2: "multiply" },
+    gogh:    { c1: "rgba(38, 86, 180, 0.36)",  m1: "soft-light", c2: "rgba(235, 190, 68, 0.22)", m2: "overlay" },
+    sepia:   { c1: "rgba(135, 86, 40, 0.50)",  m1: "color",      c2: "rgba(95, 62, 28, 0.25)",   m2: "multiply" },
+    natural: { c1: "rgba(240, 210, 155, 0.16)", m1: "soft-light", c2: "rgba(40, 30, 20, 0.10)",  m2: "multiply" }
+  }[photoTone] || { c1: "rgba(214, 162, 38, 0.36)", m1: "soft-light", c2: "rgba(120, 78, 22, 0.22)", m2: "multiply" };
 
-  ctx.globalCompositeOperation = toneCfg.mode;
-  ctx.fillStyle = toneCfg.c1;
-  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
-  ctx.globalCompositeOperation = "overlay";
-  ctx.fillStyle = toneCfg.c2;
-  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
+  octx.globalCompositeOperation = toneCfg.m1;
+  octx.fillStyle = toneCfg.c1;
+  octx.fillRect(0, 0, W, H);
+  octx.globalCompositeOperation = toneCfg.m2;
+  octx.fillStyle = toneCfg.c2;
+  octx.fillRect(0, 0, W, H);
 
-  // Inner soft vignette to melt edges into painting
-  ctx.globalCompositeOperation = "source-over";
-  const edgeVig = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.62, cx, cy, Math.max(rx, ry) * 1.03);
-  edgeVig.addColorStop(0, "rgba(0,0,0,0)");
-  edgeVig.addColorStop(0.82, "rgba(20,14,32,0.18)");
-  edgeVig.addColorStop(1, "rgba(18,12,28,0.72)");
-  ctx.fillStyle = edgeVig;
-  ctx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
+  // MAGIC STEP: Weave the ACTUAL base painting's color & brushstrokes OVER the portrait
+  // so it looks painted INTO the canvas rather than floating on top!
+  if (baseImg.complete && baseImg.naturalWidth > 0) {
+    octx.globalCompositeOperation = "soft-light";
+    octx.globalAlpha = Math.min(0.95, 0.35 + melt * 0.65);
+    drawCoverImage(octx, baseImg, 0, 0, W, H);
 
-  // Subtle canvas linen grain
-  ctx.globalAlpha = 0.08;
-  ctx.fillStyle = "#fff1c6";
-  for (let y = cy - ry; y < cy + ry; y += 5) {
-    ctx.fillRect(cx - rx, y, rx * 2, 1);
+    octx.globalCompositeOperation = "overlay";
+    octx.globalAlpha = melt * 0.34;
+    drawCoverImage(octx, baseImg, 0, 0, W, H);
   }
+
+  // Deep feathered elliptical dissolve mask so edges melt seamlessly into background
+  octx.globalAlpha = 1;
+  octx.globalCompositeOperation = "destination-in";
+  const mask = octx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.38, cx, cy, Math.max(rx, ry) * 1.18);
+  mask.addColorStop(0, "rgba(0,0,0,0.96)");
+  mask.addColorStop(0.55, "rgba(0,0,0,0.88)");
+  mask.addColorStop(0.78, "rgba(0,0,0,0.45)");
+  mask.addColorStop(1, "rgba(0,0,0,0)");
+  octx.fillStyle = mask;
+  octx.beginPath();
+  octx.ellipse(cx, cy, rx * 1.24, ry * 1.24, 0, 0, Math.PI * 2);
+  octx.fill();
+
+  // Draw melted portrait onto main canvas
+  ctx.drawImage(off, 0, 0);
+
+  // 3. Final unified varnish glaze + faint canvas weave across ENTIRE card
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  const unity = ctx.createRadialGradient(cx, cy, Math.min(W, H) * 0.2, cx, cy, Math.max(W, H) * 0.72);
+  unity.addColorStop(0, "rgba(255,248,230,0)");
+  unity.addColorStop(1, "rgba(26,18,12,0.42)");
+  ctx.fillStyle = unity;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle horizontal/vertical linen canvas threads unifying both layers
+  ctx.globalCompositeOperation = "soft-light";
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = "#f7e6bd";
+  for (let y = 0; y < H; y += 5) ctx.fillRect(0, y, W, 1);
+  ctx.globalAlpha = 0.08;
+  for (let x = 0; x < W; x += 6) ctx.fillRect(x, 0, 1, H);
   ctx.restore();
 
-  // 3. Ornate Art Nouveau gold cameo frame around portrait
+  // Very subtle recessed gold whisper ring (not a hard sticker cutout!)
   ctx.save();
-  // Outer soft glow
-  ctx.shadowColor = "rgba(247, 228, 156, 0.65)";
-  ctx.shadowBlur = 16;
-  ctx.strokeStyle = "#f7e49c";
-  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = "rgba(247, 228, 156, 0.26)";
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
   ctx.stroke();
-
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = "#b98a26";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx + 7, ry + 7, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.strokeStyle = "rgba(247, 228, 156, 0.55)";
-  ctx.lineWidth = 1.2;
-  ctx.setLineDash([4, 6]);
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx + 13, ry + 13, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Top & bottom jewel diamond
-  function drawJewel(jx, jy) {
-    ctx.fillStyle = "#f7e49c";
-    ctx.beginPath();
-    ctx.moveTo(jx, jy - 8); ctx.lineTo(jx + 6, jy);
-    ctx.lineTo(jx, jy + 8); ctx.lineTo(jx - 6, jy);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#8a6212"; ctx.lineWidth = 1; ctx.stroke();
-  }
-  drawJewel(cx, cy - ry - 4);
-  drawJewel(cx, cy + ry + 4);
   ctx.restore();
 
   document.getElementById("artFrame").classList.add("has-photo");
