@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>오늘의 명화 타로</title>
+<meta property="og:title" content="오늘의 명화 타로 — 22장 거장 화풍 에디션">
+<meta property="og:description" content="클림트·고흐·무하·달리·모네 화풍의 메이저 아르카나 22장으로 뽑는 오늘의 인문 타로">
+<meta property="og:image" content="./cards/tarot_06.jpg">
+<meta name="theme-color" content="#0b1021">
+<style>
+  :root {
+    --bg-deep: #070b18;
+    --bg-mid: #13112d;
+    --bg-plum: #22133d;
+    --gold: #d4af37;
+    --gold-bright: #f7e49c;
+    --gold-soft: rgba(212, 175, 55, 0.35);
+    --gold-dim: rgba(212, 175, 55, 0.16);
+    --ivory: #f8f2e4;
+    --muted: #c8bfa8;
+    --glass: rgba(16, 17, 38, 0.72);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #2a184a 0%, var(--bg-mid) 42%, var(--bg-deep) 100%);
+    color: var(--ivory);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+  #stars {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 780px; margin: 0 auto;
+    padding: max(18px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  header {
+    text-align: center;
+    padding: 8px 0 18px;
+  }
+  .crest {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--gold-bright); font-family: "Bodoni Moda", serif;
+    font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .crest::before, .crest::after {
+    content: ""; width: 28px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  h1 {
+    margin: 0;
+    font-family: "Hahmlet", serif;
+    font-size: clamp(26px, 6.2vw, 38px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #fff6d2 0%, #f1cc6b 42%, #c99a2e 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 2px 24px rgba(212,175,55,0.22);
+  }
+  .subtitle {
+    margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5;
+  }
+
+  /* Navigation tabs */
+  .tabs {
+    display: flex; justify-content: center; gap: 8px;
+    margin: 16px auto 18px; max-width: 360px;
+    background: rgba(8, 10, 24, 0.65);
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px; padding: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .tab-btn {
+    flex: 1; min-height: 44px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    font-family: "Hahmlet", serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all .22s ease;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #e7c25b, #b88823);
+    color: #161005;
+    box-shadow: 0 4px 16px rgba(212,175,55,0.35);
+  }
+
+  /* Painter Filter Strip */
+  .filter-wrap {
+    margin: 0 auto 18px;
+    display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px;
+    scrollbar-width: none; justify-content: flex-start;
+  }
+  .filter-wrap::-webkit-scrollbar { display: none; }
+  @media (min-width: 620px) { .filter-wrap { justify-content: center; } }
+  .chip {
+    flex: 0 0 auto; min-height: 38px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--gold-soft);
+    background: rgba(18, 16, 40, 0.72); color: var(--ivory);
+    font-size: 13px; cursor: pointer; transition: all .2s;
+  }
+  .chip.active {
+    background: rgba(212, 175, 55, 0.22);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(212,175,55,0.28);
+  }
+
+  /* Ornate Panel */
+  .panel {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--gold-soft);
+    border-radius: 22px;
+    padding: 20px 16px 22px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.52), inset 0 0 0 1px rgba(255,240,190,0.08);
+    backdrop-filter: blur(14px);
+  }
+  .panel::before {
+    content: ""; position: absolute; inset: 6px;
+    border: 1px solid rgba(212,175,55,0.18);
+    border-radius: 17px; pointer-events: none;
+  }
+
+  /* Spread (5 card fan) */
+  .spread-guide {
+    text-align: center; font-family: "Hahmlet", serif;
+    font-size: 15px; color: var(--gold-bright); margin-bottom: 16px;
+  }
+  .spread {
+    display: flex; justify-content: center; align-items: center;
+    padding: 18px 0 26px; min-height: 225px;
+    position: relative;
+  }
+  .fan-card {
+    width: clamp(78px, 19vw, 114px);
+    aspect-ratio: 2 / 3;
+    border-radius: 11px;
+    margin: 0 clamp(-18px, -2.5vw, -10px);
+    cursor: pointer;
+    position: relative;
+    transform-origin: bottom center;
+    transition: transform .32s cubic-bezier(.22,.8,.32,1), box-shadow .28s ease;
+    border: 1.5px solid var(--gold);
+    background:
+      radial-gradient(circle at 50% 42%, #3a235e 0%, #171230 58%, #0a0918 100%);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.65), inset 0 0 14px rgba(212,175,55,0.22);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .fan-card::before {
+    content: ""; position: absolute; inset: 5px;
+    border: 1px solid rgba(247,228,156,0.55); border-radius: 7px;
+  }
+  .fan-card::after {
+    content: "✦"; font-size: clamp(22px, 5vw, 32px); color: var(--gold-bright);
+    text-shadow: 0 0 16px rgba(247,228,156,0.7);
+  }
+  .fan-card[data-i="0"] { transform: rotate(-16deg) translateY(16px); }
+  .fan-card[data-i="1"] { transform: rotate(-8deg) translateY(5px); }
+  .fan-card[data-i="2"] { transform: rotate(0deg) translateY(0); z-index: 3; }
+  .fan-card[data-i="3"] { transform: rotate(8deg) translateY(5px); }
+  .fan-card[data-i="4"] { transform: rotate(16deg) translateY(16px); }
+  .fan-card:hover, .fan-card:active {
+    transform: translateY(-20px) scale(1.09) rotate(0deg) !important;
+    z-index: 10;
+    box-shadow: 0 20px 42px rgba(0,0,0,0.75), 0 0 26px rgba(247,228,156,0.48);
+  }
+  .draw-hint {
+    text-align: center; font-size: 13px; color: var(--muted); margin: 2px 0 0;
+  }
+
+  /* 3D Reveal Stage */
+  .reveal-wrap { display: none; }
+  .reveal-wrap.show { display: block; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .card-stage {
+    perspective: 1200px;
+    width: min(278px, 74vw);
+    aspect-ratio: 3 / 4.28;
+    margin: 6px auto 20px;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.95s cubic-bezier(.22,.82,.26,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border-radius: 16px; overflow: hidden;
+    border: 2px solid var(--gold);
+    box-shadow: 0 18px 46px rgba(0,0,0,0.72), 0 0 32px rgba(212,175,55,0.28);
+  }
+  .face-back {
+    background: radial-gradient(circle at 50% 45%, #3a235e 0%, #14102b 65%, #090814 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .face-back svg { width: 82%; height: 82%; }
+  .face-front {
+    transform: rotateY(180deg);
+    background: #100c1e;
+    display: flex; flex-direction: column;
+    padding: 8px 8px 10px;
+  }
+  .art-frame {
+    position: relative; flex: 1; border-radius: 11px; overflow: hidden;
+    border: 1px solid rgba(247,228,156,0.55);
+    background: #0d0b1a;
+  }
+  .art-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .6s ease;
+  }
+  .art-frame.reversed img { transform: rotate(180deg); }
+  .numeral-badge {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(10, 10, 24, 0.78);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    font-family: "Bodoni Moda", serif; font-size: 13px; letter-spacing: 0.14em;
+    padding: 2px 12px; border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  .plaque {
+    text-align: center; padding-top: 8px;
+  }
+  .plaque-name {
+    font-family: "Hahmlet", serif; font-size: 18px; font-weight: 700;
+    color: var(--gold-bright); line-height: 1.25;
+  }
+  .plaque-meta {
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+  }
+
+  /* Reading Report */
+  .report-head {
+    text-align: center; margin-bottom: 16px;
+  }
+  .dir-pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    border: 1px solid var(--gold);
+  }
+  .dir-pill.up { background: rgba(212,175,55,0.2); color: var(--gold-bright); }
+  .dir-pill.rev { background: rgba(186,104,200,0.22); color: #f0c9ff; border-color: #d69bf0; }
+  .report-title {
+    font-family: "Hahmlet", serif; font-size: 22px; font-weight: 700;
+    color: var(--ivory); margin: 0 0 6px;
+  }
+  .report-painter {
+    font-size: 13px; color: var(--gold-bright); margin: 0;
+  }
+  .motto {
+    margin: 16px 0; padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(114,76,170,0.14));
+    border: 1px solid var(--gold-soft);
+    text-align: center;
+    font-family: "Hahmlet", serif; font-size: 15.5px; line-height: 1.65;
+    color: #fff6dc;
+  }
+  .reading-grid {
+    display: grid; gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .reading-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .r-box {
+    background: rgba(8, 10, 26, 0.58);
+    border: 1px solid rgba(212,175,55,0.24);
+    border-radius: 14px; padding: 13px 14px;
+  }
+  .r-label {
+    font-family: "Hahmlet", serif; font-size: 13.5px; font-weight: 700;
+    color: var(--gold-bright); margin-bottom: 6px;
+  }
+  .r-text { font-size: 13.5px; line-height: 1.62; color: #ece5d5; margin: 0; }
+
+  .lucky-row {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin: 16px 0 18px;
+  }
+  .lucky-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(14, 14, 34, 0.8);
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--ivory);
+  }
+  .swatch {
+    width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.6);
+  }
+
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn {
+    min-height: 46px; padding: 0 20px; border-radius: 12px;
+    font-family: "Hahmlet", serif; font-size: 14.5px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--gold); transition: transform .15s, box-shadow .2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f3d274 0%, #c89526 100%);
+    color: #161005;
+    box-shadow: 0 6px 20px rgba(212,175,55,0.32);
+  }
+  .btn-secondary {
+    background: rgba(20, 18, 44, 0.85); color: var(--gold-bright);
+  }
+
+  /* Gallery Grid */
+  .gallery-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  }
+  @media (min-width: 540px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 720px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
+  .g-card {
+    background: rgba(10, 10, 26, 0.82);
+    border: 1px solid var(--gold-soft);
+    border-radius: 13px; overflow: hidden; cursor: pointer;
+    transition: transform .22s, border-color .22s;
+    padding: 5px 5px 8px;
+  }
+  .g-card:hover, .g-card:active {
+    transform: translateY(-3px); border-color: var(--gold-bright);
+  }
+  .g-card img {
+    width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 9px; display: block;
+  }
+  .g-name {
+    font-family: "Hahmlet", serif; font-size: 13px; font-weight: 700;
+    color: var(--gold-bright); text-align: center; margin-top: 6px;
+  }
+  .g-painter {
+    font-size: 11px; color: var(--muted); text-align: center; margin-top: 1px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: rgba(20, 16, 40, 0.94); border: 1px solid var(--gold);
+    color: var(--gold-bright); padding: 10px 18px; border-radius: 999px;
+    font-size: 13.5px; pointer-events: none; transition: all .25s ease; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+  footer {
+    text-align: center; font-size: 11.5px; color: rgba(200,191,168,0.62);
+    margin-top: 18px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="crest">Major Arcana XXII</div>
+    <h1>오늘의 명화 타로</h1>
+    <p class="subtitle">클림트 · 고흐 · 무하 · 달리 · 모네 화풍으로 만나는 22장의 인문 타로</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabDraw" type="button">✦ 오늘의 카드</button>
+    <button class="tab-btn" id="tabGallery" type="button">❖ 22장 명화 도감</button>
+  </nav>
+
+  <div class="filter-wrap" id="painterFilter" aria-label="화가 화풍 선택">
+    <button class="chip active" data-painter="ALL" type="button">전체 거장 (22)</button>
+    <button class="chip" data-painter="클림트" type="button">구스타프 클림트</button>
+    <button class="chip" data-painter="고흐" type="button">빈센트 반 고흐</button>
+    <button class="chip" data-painter="무하" type="button">알폰스 무하</button>
+    <button class="chip" data-painter="달리" type="button">살바도르 달리</button>
+    <button class="chip" data-painter="모네" type="button">클로드 모네</button>
+  </div>
+
+  <!-- DRAW VIEW -->
+  <section id="viewDraw" class="panel">
+    <div id="spreadArea">
+      <div class="spread-guide" id="spreadGuide">마음을 가라앉히고, 끌리는 카드 한 장을 고르세요</div>
+      <div class="spread" id="spread">
+        <button class="fan-card" data-i="0" type="button" aria-label="1번 카드 뽑기"></button>
+        <button class="fan-card" data-i="1" type="button" aria-label="2번 카드 뽑기"></button>
+        <button class="fan-card" data-i="2" type="button" aria-label="3번 카드 뽑기"></button>
+        <button class="fan-card" data-i="3" type="button" aria-label="4번 카드 뽑기"></button>
+        <button class="fan-card" data-i="4" type="button" aria-label="5번 카드 뽑기"></button>
+      </div>
+      <p class="draw-hint" id="todayHint">선택한 화풍의 덱에서 정방향 · 역방향이 무작위로 펼쳐집니다</p>
+    </div>
+
+    <div id="revealArea" class="reveal-wrap">
+      <div class="card-stage" id="cardStage" title="카드를 눌러 뒤집어 보세요">
+        <div class="card-inner" id="cardInner">
+          <div class="face face-back">
+            <svg viewBox="0 0 200 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="184" height="274" rx="10" stroke="#f0d47e" stroke-width="1.5"/>
+              <rect x="16" y="16" width="168" height="258" rx="7" stroke="#b98f2f" stroke-width="1" stroke-dasharray="4 4"/>
+              <circle cx="100" cy="145" r="54" stroke="#f0d47e" stroke-width="1.4"/>
+              <circle cx="100" cy="145" r="38" stroke="#d4af37" stroke-width="1"/>
+              <path d="M100 72 L111 124 L162 145 L111 166 L100 218 L89 166 L38 145 L89 124 Z" fill="rgba(240,212,126,0.22)" stroke="#f7e49c" stroke-width="1.3"/>
+              <circle cx="100" cy="145" r="10" fill="#f7e49c"/>
+              <circle cx="100" cy="48" r="4" fill="#f7e49c"/>
+              <circle cx="100" cy="242" r="4" fill="#f7e49c"/>
+              <path d="M36 42 Q100 18 164 42" stroke="#d4af37" stroke-width="1" fill="none"/>
+              <path d="M36 248 Q100 272 164 248" stroke="#d4af37" stroke-width="1" fill="none"/>
+            </svg>
+          </div>
+          <div class="face face-front">
+            <div class="art-frame" id="artFrame">
+              <img id="cardImg" src="./cards/tarot_00.jpg" alt="타로 카드">
+              <div class="numeral-badge" id="numBadge">0</div>
+            </div>
+            <div class="plaque">
+              <div class="plaque-name" id="plaqueName">바보</div>
+              <div class="plaque-meta" id="plaqueMeta">The Fool · 구스타프 클림트 화풍</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="readingBody" class="hidden">
+        <div class="report-head">
+          <div class="dir-pill up" id="dirPill">정방향 · Upright</div>
+          <h2 class="report-title" id="reportTitle">0. 바보 (The Fool)</h2>
+          <p class="report-painter" id="reportPainter">구스타프 클림트 화풍 · 황금 모자이크 에디션</p>
+        </div>
+
+        <div class="motto" id="mottoText"></div>
+
+        <div class="reading-grid">
+          <div class="r-box">
+            <div class="r-label">총운</div>
+            <p class="r-text" id="rGeneral"></p>
+          </div>
+          <div class="r-box">
+            <div class="r-label">일 · 금전</div>
+            <p class="r-text" id="rWork"></p>
+          </div>
+          <div class="r-box">
+            <div class="r-label">관계 · 마음</div>
+            <p class="r-text" id="rRel"></p>
+          </div>
+        </div>
+
+        <div class="lucky-row">
+          <span class="lucky-item"><span class="swatch" id="luckySwatch"></span>색: <strong id="luckyColor"></strong></span>
+          <span class="lucky-item">시간: <strong id="luckyTime"></strong></span>
+          <span class="lucky-item">실천: <strong id="luckyAct"></strong></span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-secondary" id="btnCopy" type="button">해석 글 꺼내기</button>
+          <button class="btn btn-primary" id="btnRedraw" type="button">다른 카드 뽑기</button>
+        </div>
+        <div id="shareBox" class="hidden" style="margin-top:14px;">
+          <textarea id="shareText" readonly rows="8" style="width:100%;border-radius:12px;border:1px solid rgba(212,175,55,0.45);background:rgba(8,10,24,0.88);color:#f8f2e4;padding:12px;font-size:13px;line-height:1.55;font-family:Pretendard,sans-serif;resize:none;"></textarea>
+          <p style="margin:6px 0 0;text-align:center;font-size:12px;color:#c8bfa8;">위 글자를 길게 눌러 복사하면 카톡에 바로 보낼 수 있어요</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY VIEW -->
+  <section id="viewGallery" class="panel hidden">
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <footer>
+    API 비용 없는 오프라인 명화 에디션 · 모든 그림은 5대 거장 화풍으로 제작된 창작 일러스트입니다.
+  </footer>
+</div>
+
+<div class="toast" id="toast">복사되었어요</div>
+
+<script>
+const DECK = [
+  {
+    id: 0, num: "0", ko: "바보", en: "The Fool", painter: "클림트", painterFull: "구스타프 클림트", style: "황금빛 모자이크", img: "./cards/tarot_00.jpg",
+    colorName: "앰버 골드", colorHex: "#e6b43c", time: "오전 9시",
+    up: {
+      motto: "“아는 길의 안전보다, 아직 쓰지 않은 첫 문장의 설렘을 고를 때입니다.”",
+      general: "익숙한 틀에서 반 걸음만 비껴서도 예상치 못한 환대가 기다리는 날입니다. 완벽한 지도를 다 그리기 전에 일단 가벼운 짐으로 문을 나서 보세요.",
+      work: "새로운 시도나 미뤄 두었던 기획을 꺼내기에 좋은 타이밍입니다. 계산기를 두드리다 기회를 흘리기보다 작게 실험해 보는 쪽이 이득입니다.",
+      rel: "체면이나 선입견을 잠시 내려놓으면 대화가 훨씬 부드러워집니다. 오래된 지인에게도 처음 만나는 듯 가볍게 안부를 건네 보세요.",
+      act: "평소 안 가던 골목이나 새 길로 10분 걷기"
+    },
+    rev: {
+      motto: "“발밑의 절벽을 보는 것은 겁이 아니라 분별입니다.”",
+      general: "마음이 앞서 준비가 덜 된 선택을 하기 쉬운 흐름입니다. 오늘은 새로운 약속을 서두르기보다 발걸음을 늦추고 빈틈을 한 번 더 확인하세요.",
+      work: "충동적인 지출이나 조건을 덜 읽은 결정은 피하는 편이 좋습니다. 계약·구매는 하루만 묵혀 두어도 훨씬 맑게 보입니다.",
+      rel: "가벼운 농담이 의도와 다르게 닿을 수 있는 날입니다. 결론을 급히 내리기보다 상대가 끝까지 말할 시간을 남겨 두세요.",
+      act: "중요한 결정을 메모하고 12시간 뒤 다시 읽기"
+    }
+  },
+  {
+    id: 1, num: "I", ko: "마법사", en: "The Magician", painter: "고흐", painterFull: "빈센트 반 고흐", style: "소용돌이 임파스토", img: "./cards/tarot_01.jpg",
+    colorName: "코발트 블루", colorHex: "#2d6cdf", time: "오전 11시",
+    up: {
+      motto: "“필요한 도구는 이미 책상 위에 다 놓여 있습니다. 남은 것은 첫 번째 연결입니다.”",
+      general: "흩어져 있던 경험과 재주가 하나의 실용적인 결과물로 엮이는 날입니다. 머릿속에만 두었던 생각을 말과 글, 작은 결과물로 꺼내 놓아 보세요.",
+      work: "아이디어를 실행으로 옮기는 추진력이 강합니다. 협상이나 제안에서도 논리와 감각이 균형을 이루어 설득력이 높아집니다.",
+      rel: "먼저 꺼낸 솔직한 한마디가 막혔던 공기를 바꿉니다. 상대가 무엇을 필요로 하는지 알아채고 손을 내밀기 좋은 하루입니다.",
+      act: "미루던 작은 작업 1가지를 30분 안에 끝내기"
+    },
+    rev: {
+      motto: "“손재주가 화려할수록 본심이 흐려지기 쉽습니다.”",
+      general: "여러 가지를 동시에 벌이다 정작 중요한 한 가지가 흩어지기 쉬운 날입니다. 할 일 목록을 반으로 줄이고 가장 무게 있는 일에만 집중하세요.",
+      work: "과장된 정보나 달콤한 제안에 잠시 거리를 두세요. 숫자와 근거를 직접 대조해 보면 진짜와 포장이 금방 가려집니다.",
+      rel: "속마음을 에둘러 말하면 오해가 깊어집니다. 멋있게 포장하려 들지 말고 담백하게 사실만 전하는 쪽이 낫습니다.",
+      act: "오늘 해야 할 일 중 단 1순위만 남기고 나머지 보류"
+    }
+  },
+  {
+    id: 2, num: "II", ko: "여사제", en: "The High Priestess", painter: "무하", painterFull: "알폰스 무하", style: "아르누보 선화", img: "./cards/tarot_02.jpg",
+    colorName: "펄 틸", colorHex: "#4aa6a8", time: "밤 9시",
+    up: {
+      motto: "“시끄러운 답은 바깥에 많지만, 맞는 답은 대개 조용한 곳에 있습니다.”",
+      general: "앞으로 튀어나가기보다 한 걸음 물러나 판을 읽을 때 가장 정확한 직관이 열리는 날입니다. 서둘러 반응하지 않고 지켜보는 태도가 큰 힘이 됩니다.",
+      work: "겉으로 보이는 수치보다 행간의 맥락과 사람의 태도를 살펴보세요. 조용히 조사하고 정리한 기록이 곧 무기가 됩니다.",
+      rel: "상대의 말보다 말 사이의 침묵을 존중해 보세요. 억지로 캐묻지 않아도 신뢰가 쌓이면 필요한 이야기는 저절로 건너옵니다.",
+      act: "저녁에 15분간 알림을 끄고 독서나 사색하기"
+    },
+    rev: {
+      motto: "“말하지 않은 마음이 쌓이면 스스로 만든 미로가 됩니다.”",
+      general: "혼자만의 해석에 갇혀 사실과 추측을 섞어 보기 쉬운 흐름입니다. 직관에만 기대기보다 직접 확인하고 질문하는 용기가 필요합니다.",
+      work: "애매하게 미뤄 두었던 문제나 누락된 정보가 수면 위로 드러날 수 있습니다. 숨기지 말고 차분하게 정리하면 금세 해결됩니다.",
+      rel: "불편한 감정을 삼키기만 하면 거리가 멀어집니다. 큰 싸움이 되기 전에 부드럽게 한 줄만 꺼내 놓아 보세요.",
+      act: "헷갈리는 사실 1가지를 메모해 직접 확인하기"
+    }
+  },
+  {
+    id: 3, num: "III", ko: "여황제", en: "The Empress", painter: "클림트", painterFull: "구스타프 클림트", style: "황금빛 보태니컬", img: "./cards/tarot_03.jpg",
+    colorName: "에메랄드 그린", colorHex: "#2e9c6d", time: "오후 2시",
+    up: {
+      motto: "“잘 자라는 것은 억지로 잡아당긴 것이 아니라, 볕과 시간을 준 것입니다.”",
+      general: "풍요와 온기가 자연스럽게 스며드는 하루입니다. 일의 성과뿐 아니라 몸의 컨디션과 일상의 즐거움을 함께 챙겨야 복이 오래 머뭅니다.",
+      work: "그동안 공들여 키워 온 결과물이 슬슬 열매를 맺기 시작합니다. 단기 효율만 좇지 말고 품격과 완성도를 지키는 선택이 빛납니다.",
+      rel: "따뜻한 안부와 작은 배려가 관계에 깊은 뿌리를 내려 줍니다. 가까운 사람과 맛있는 한 끼를 나누기에 더없이 좋은 날입니다.",
+      act: "따뜻한 차나 좋아하는 제철 음식 천천히 음미하기"
+    },
+    rev: {
+      motto: "“남을 돌보는 손이 내 그릇을 비워서는 오래가지 못합니다.”",
+      general: "체력이 떨어지거나 지나치게 신경 쓰다 정작 자신의 리듬을 잃기 쉬운 날입니다. 오늘은 완벽한 결과보다 충분한 쉼이 우선입니다.",
+      work: "안정감에 기대어 변화를 미루고 있지는 않은지 점검해 보세요. 지출도 기분 전환용보다는 꼭 필요한 곳에 모으는 편이 좋습니다.",
+      rel: "과한 간섭이나 서운한 기대를 잠시 내려놓으세요. 각자의 숨 쉴 공간을 인정해 줄 때 오히려 더 가까워집니다.",
+      act: "오늘 밤 평소보다 30분 일찍 자리 정리하기"
+    }
+  },
+  {
+    id: 4, num: "IV", ko: "황제", en: "The Emperor", painter: "모네", painterFull: "클로드 모네", style: "인상주의 빛", img: "./cards/tarot_04.jpg",
+    colorName: "버건디 레드", colorHex: "#9e2a3b", time: "오전 10시",
+    up: {
+      motto: "“질서는 나를 가두는 벽이 아니라, 오래 버티게 해 주는 기둥입니다.”",
+      general: "흔들리던 상황을 단단한 원칙과 구조로 세울 수 있는 날입니다. 감정 대신 기준을 세워 판단하면 주변의 신뢰도 자연스럽게 따라옵니다.",
+      work: "장기 계획, 예산 정리, 규칙 정비처럼 뼈대를 다지는 일에 강한 운이 따릅니다. 맡은 자리에서 무게 중심을 잡으면 존재감이 커집니다.",
+      rel: "말이 많지 않아도 일관된 태도가 큰 믿음을 줍니다. 약속을 지키고 선을 분명히 하는 것만으로도 관계가 편해집니다.",
+      act: "책상 위나 일정표의 군더더기 3가지 정리하기"
+    },
+    rev: {
+      motto: "“굽히지 않는 고집은 힘처럼 보이지만 결국 먼저 부러집니다.”",
+      general: "내 방식이 옳다는 확신이 지나쳐 다른 관점을 놓치기 쉬운 날입니다. 한 번쯤 반대편 논리를 들어 보는 여유가 판을 살립니다.",
+      work: "규칙에 얽매여 효율적인 우회로를 못 볼 수 있습니다. 위임하거나 나눌 수 있는 일은 과감히 내려놓으세요.",
+      rel: "옳고 그름을 따지기 전에 상대의 감정을 먼저 받아 주세요. 이기는 대화보다 오래가는 대화가 훨씬 귀합니다.",
+      act: "오늘 한 번은 상대의 의견을 먼저 끝까지 인정하기"
+    }
+  },
+  {
+    id: 5, num: "V", ko: "교황", en: "The Hierophant", painter: "모네", painterFull: "클로드 모네", style: "대성당 빛의 색채", img: "./cards/tarot_05.jpg",
+    colorName: "앤티크 로즈골드", colorHex: "#c9926b", time: "오후 3시",
+    up: {
+      motto: "“수백 년 버틴 문장과 관습 속에는 여전히 쓸 만한 지도가 들어 있습니다.”",
+      general: "배움, 조언, 검증된 기본기가 빛을 발하는 하루입니다. 새로 발명하려 애쓰기보다 잘 검증된 원칙과 선배들의 기록을 먼저 살펴보세요.",
+      work: "신뢰할 만한 멘토나 전문가의 관점이 큰 돌파구를 열어 줍니다. 정석대로 차근히 밟아 간 절차가 결국 가장 빠른 길이 됩니다.",
+      rel: "오랜 인연과 예의 바른 소통이 마음을 든든하게 합니다. 고마운 사람에게 짧은 안부 인사를 건네기 좋은 날입니다.",
+      act: "두고 읽던 고전이나 믿을 만한 책 10쪽 펼치기"
+    },
+    rev: {
+      motto: "“남이 정해 놓은 모범답안이 오늘의 나에게도 맞는지는 다시 물어야 합니다.”",
+      general: "관성처럼 따라온 습관이나 남들의 기준이 답답하게 느껴지는 날입니다. 무작정 거스르기보다 왜 그런지 스스로에게 물어보세요.",
+      work: "오래된 방식만 고집하면 새 흐름을 놓치기 쉽습니다. 기본은 지키되 작은 실험을 하나쯤 끼워 넣어 보세요.",
+      rel: "세상의 기대에 맞추느라 정작 내 진심을 숨기고 있진 않은지 돌아볼 때입니다. 진짜 편한 사람과의 대화가 약이 됩니다.",
+      act: "익숙한 습관 하나를 내 방식대로 바꿔 보기"
+    }
+  },
+  {
+    id: 6, num: "VI", ko: "연인", en: "The Lovers", painter: "클림트", painterFull: "구스타프 클림트", style: "황금 나무와 포옹", img: "./cards/tarot_06.jpg",
+    colorName: "로즈 골드", colorHex: "#e2a287", time: "오후 6시",
+    up: {
+      motto: "“좋은 선택은 두려움이 없는 쪽이 아니라, 내 가치관과 같은 방향을 보는 쪽입니다.”",
+      general: "마음이 통하는 연결과 중요한 갈림길의 조화가 찾아오는 날입니다. 계산만 앞세우기보다 진심으로 존중할 수 있는 쪽을 고르면 후회가 적습니다.",
+      work: "협업과 파트너십에 좋은 기운이 흐릅니다. 서로의 강점이 맞물릴 때 혼자 할 때보다 훨씬 큰 그림이 그려집니다.",
+      rel: "깊은 공감과 솔직한 대화가 거리를 단숨에 좁혀 줍니다. 아끼는 사람에게 고맙다는 말을 미루지 말고 전해 보세요.",
+      act: "소중한 사람에게 진심 담긴 짧은 메시지 보내기"
+    },
+    rev: {
+      motto: "“둘 다 붙잡으려 하면 정작 가장 소중한 한 가지가 미끄러집니다.”",
+      general: "마음이 둘로 나뉘어 결정이 흔들리기 쉬운 흐름입니다. 남의 눈치를 보느라 타협한 선택은 오래가지 않으니 우선순위를 분명히 하세요.",
+      work: "이해관계가 어긋나거나 약속의 기준이 다를 수 있습니다. 감정적으로 반응하기 전에 역할과 조건을 글로 맞춰 두세요.",
+      rel: "기대가 어긋나 서운함이 생길 수 있는 날입니다. 짐작하지 말고 내가 바라는 바를 차분하게 말해 보세요.",
+      act: "갈등 중인 선택의 장단점을 딱 2줄씩 적어 보기"
+    }
+  },
+  {
+    id: 7, num: "VII", ko: "전차", en: "The Chariot", painter: "고흐", painterFull: "빈센트 반 고흐", style: "밤하늘 질주 임파스토", img: "./cards/tarot_07.jpg",
+    colorName: "울트라마린", colorHex: "#2a4bb8", time: "오전 8시",
+    up: {
+      motto: "“반대 방향으로 뛰는 두 마음을 한 고삐로 묶는 힘이 진짜 전진입니다.”",
+      general: "주저하던 일에 강한 속도가 붙는 날입니다. 흔들리는 요소가 남아 있더라도 방향만 또렷하다면 밀고 나갈 충분한 에너지가 있습니다.",
+      work: "마감, 경쟁, 추진이 필요한 업무에서 좋은 성과가 기대됩니다. 짧은 목표를 끊어서 달성하면 탄력이 배가됩니다.",
+      rel: "주도적으로 일정을 제안하고 이끌면 분위기가 활기차집니다. 다만 내 속도에만 맞추지 말고 상대의 호흡도 함께 살펴보세요.",
+      act: "가장 부담스러운 일 하나를 오전에 먼저 돌파하기"
+    },
+    rev: {
+      motto: "“핸들을 놓친 채 밟는 가속 페달은 목적지를 앞당겨 주지 않습니다.”",
+      general: "조급함이 앞서 에너지가 새거나 계획이 꼬이기 쉬운 날입니다. 무리하게 속도를 높이기보다 잠깐 정차해 방향을 다시 잡으세요.",
+      work: "일정이 겹치거나 변수가 생겨 지연될 수 있습니다. 억지로 우기기보다 우선순위를 재배열하는 편이 훨씬 현명합니다.",
+      rel: "승부욕이나 자존심 싸움으로 번지지 않게 한 발만 물러서세요. 양보가 지는 것이 아니라 판을 지키는 길입니다.",
+      act: "숨을 5번 깊게 고르고 일정 하나를 내일로 덜기"
+    }
+  },
+  {
+    id: 8, num: "VIII", ko: "힘", en: "Strength", painter: "무하", painterFull: "알폰스 무하", style: "우아한 아르누보", img: "./cards/tarot_08.jpg",
+    colorName: "앤티크 아이보리", colorHex: "#f0dfc0", time: "오후 4시",
+    up: {
+      motto: "“거친 힘을 누르는 것은 더 큰 주먹이 아니라, 흔들리지 않는 온기입니다.”",
+      general: "차분한 인내와 내면의 단단함이 상황을 자연스럽게 내 편으로 돌리는 날입니다. 목소리를 높이지 않아도 충분히 설득력 있는 하루입니다.",
+      work: "까다로운 상대나 긴 호흡이 필요한 일을 다루기에 적기입니다. 유연하게 대처하면서도 핵심 원칙은 놓지 않는 균형이 빛납니다.",
+      rel: "감정이 격해질 틈을 부드러운 태도로 감싸 안을 수 있습니다. 서두르지 않고 곁에 있어 주는 것만으로 큰 위로가 됩니다.",
+      act: "불편한 상황에서 3초 멈춘 뒤 부드럽게 답하기"
+    },
+    rev: {
+      motto: "“억지로 괜찮은 척 버티는 것도 결국 마음의 에너지를 깎아 먹습니다.”",
+      general: "겉으로는 덤덤해도 속으로 피로가 꽤 쌓여 있을 수 있는 날입니다. 자신을 너무 몰아세우지 말고 작은 성취에도 숨을 돌려 주세요.",
+      work: "컨디션 저하로 집중력이 떨어질 수 있습니다. 큰 결단은 미루고 무리 없는 루틴으로 속도를 조절하세요.",
+      rel: "참기만 하다 갑자기 날이 서기 쉬운 흐름입니다. 감정이 커지기 전에 가볍게 도움을 청하거나 솔직한 상태를 알려 주세요.",
+      act: "어깨 힘 빼기 스트레칭 5분과 따뜻한 물 한 잔"
+    }
+  },
+  {
+    id: 9, num: "IX", ko: "은둔자", en: "The Hermit", painter: "고흐", painterFull: "빈센트 반 고흐", style: "별등과 깊은 밤", img: "./cards/tarot_09.jpg",
+    colorName: "프러시안 블루", colorHex: "#203b60", time: "밤 10시",
+    up: {
+      motto: "“세상의 소음을 잠시 끄면, 내 손안의 작은 등불이 얼마나 밝은지 비로소 보입니다.”",
+      general: "밖에서 답을 찾기보다 혼자만의 시간에서 깊은 통찰을 건지는 날입니다. 고독은 외로움이 아니라 생각을 맑게 거르는 여과기입니다.",
+      work: "분석, 글쓰기, 기획 다듬기처럼 깊은 집중이 필요한 작업에 최적입니다. 남들의 속도를 쫓지 말고 나만의 보폭을 지키세요.",
+      rel: "많은 사람과 어울리기보다 정말 통하는 한 사람과의 대화나 조용한 휴식이 더 큰 충전을 줍니다.",
+      act: "오늘 하루 20분은 혼자 걷거나 메모장 정리하기"
+    },
+    rev: {
+      motto: "“문을 닫고 오래 앉아 있으면 성찰이 어느새 고립으로 바뀝니다.”",
+      general: "생각이 너무 깊어져 제자리걸음을 하거나 괜히 움츠러들기 쉬운 날입니다. 햇볕 아래로 나와 단순한 대화부터 시작해 보세요.",
+      work: "혼자 해결하려다 시간만 끌릴 수 있습니다. 이미 길을 가 본 사람에게 한마디만 물어도 의외로 쉽게 풀립니다.",
+      rel: "먼저 닫아 둔 문 때문에 상대도 다가오지 못하고 있을 수 있습니다. 짧은 안부 한 줄이 얼음을 녹이는 열쇠가 됩니다.",
+      act: "창문을 열고 바깥 공기를 쐬며 지인 1명에게 안부"
+    }
+  },
+  {
+    id: 10, num: "X", ko: "운명의 수레바퀴", en: "Wheel of Fortune", painter: "클림트", painterFull: "구스타프 클림트", style: "황금 천체 모자이크", img: "./cards/tarot_10.jpg",
+    colorName: "사파이어 골드", colorHex: "#315ca8", time: "정오 12시",
+    up: {
+      motto: "“바퀴는 언제나 돌고, 준비된 사람에게 그 회전은 언제나 기회가 됩니다.”",
+      general: "막혀 있던 흐름이 예상치 못한 계기로 다시 움직이기 시작하는 날입니다. 우연처럼 찾아온 연락이나 제안 속에 좋은 신호가 숨어 있습니다.",
+      work: "타이밍이 절묘하게 맞아떨어지는 전환점입니다. 작은 변화의 바람이 불 때 억지로 붙잡기보다 재빠르게 돛을 펼쳐 보세요.",
+      rel: "우연한 재회나 새로운 인연이 유쾌한 활력을 가져다줍니다. 열린 태도로 반갑게 맞으면 좋은 이야기로 이어집니다.",
+      act: "오랜만에 온 알림이나 미뤄 둔 연락을 놓치지 않고 확인"
+    },
+    rev: {
+      motto: "“내려가는 구간에도 바퀴는 멈추지 않고 다음 상승을 준비합니다.”",
+      general: "뜻대로 풀리지 않거나 계획이 한 박자 늦어지기 쉬운 흐름입니다. 오늘의 작은 지연을 실패로 부풀리지 말고 차분히 넘기세요.",
+      work: "외부 변수로 일정이나 수치가 바뀔 수 있습니다. 큰 베팅이나 성급한 변경보다는 방어와 점검에 무게를 두세요.",
+      rel: "엇갈리는 타이밍 때문에 서운해하지 마세요. 조금 기다리면 자연스럽게 다시 주파수가 맞는 순간이 옵니다.",
+      act: "내 힘으로 바꿀 수 없는 일은 내려놓고 루틴 지키기"
+    }
+  },
+  {
+    id: 11, num: "XI", ko: "정의", en: "Justice", painter: "무하", painterFull: "알폰스 무하", style: "대칭 아르누보", img: "./cards/tarot_11.jpg",
+    colorName: "크림슨 브론즈", colorHex: "#a83c3c", time: "오후 1시",
+    up: {
+      motto: "“저울은 크고 화려한 말이 아니라, 오래 쌓인 사실의 무게에 기웁니다.”",
+      general: "감정의 안개가 걷히고 원인과 결과가 또렷하게 드러나는 날입니다. 공정하고 담백한 판단을 내릴수록 마음이 한결 가벼워집니다.",
+      work: "계약, 검토, 정산, 문서 확인처럼 정확함이 중요한 일에 유리합니다. 그동안 성실히 쌓아 온 기록이 정당한 평가를 받습니다.",
+      rel: "주고받은 배려의 균형이 맞는지 차분히 돌아볼 때입니다. 솔직하고 투명한 태도가 관계를 가장 오래 지켜 줍니다.",
+      act: "중요한 영수증·계약·할 일 목록의 사실관계 재점검"
+    },
+    rev: {
+      motto: "“기운 저울로 잰 결론은 이겨도 찜찜하고 져도 억울합니다.”",
+      general: "한쪽 정보만 보고 성급히 판단하거나 억울한 기분에 휘둘리기 쉬운 날입니다. 결정 전에 반대쪽 근거를 한 번 더 챙기세요.",
+      work: "서류 누락이나 작은 계산 착오가 생기기 쉬우니 꼼꼼한 재확인이 필요합니다. 책임을 떠넘기기보다 사실만 정리하세요.",
+      rel: "누가 더 잘못했는지 따지기 시작하면 끝이 없습니다. 잠시 판단을 보류하고 서로의 입장을 있는 그대로 들어 보세요.",
+      act: "확신하는 생각 하나에 '정말 그럴까?' 한 번 더 묻기"
+    }
+  },
+  {
+    id: 12, num: "XII", ko: "매달린 사람", en: "The Hanged Man", painter: "달리", painterFull: "살바도르 달리", style: "초현실주의 몽환", img: "./cards/tarot_12.jpg",
+    colorName: "오커 스카이", colorHex: "#c99a4b", time: "오후 5시",
+    up: {
+      motto: "“세상을 거꾸로 한 번만 바라봐도, 막혔던 벽이 문으로 바뀌어 보입니다.”",
+      general: "당장 밀어붙여 해결되지 않는 일은 관점을 바꾸라는 신호입니다. 잠시 멈춤이 오히려 가장 현명한 지름길이 되는 날입니다.",
+      work: "익숙한 틀을 깨는 역발상에서 의외의 해법이 나옵니다. 속도가 더디더라도 지금 다듬는 시야가 다음 도약의 발판이 됩니다.",
+      rel: "상대의 행동을 내 기준으로만 해석하지 말고 입장을 바꿔 떠올려 보세요. 이해의 폭이 넓어지면 긴장도 자연히 풀립니다.",
+      act: "고민 중인 문제를 완전히 반대 시각에서 한 줄 써 보기"
+    },
+    rev: {
+      motto: "“의미 있는 기다림과 막연한 미루기는 겉모습만 비슷합니다.”",
+      general: "기다리기만 하다 시간과 의욕을 잃기 쉬운 흐름입니다. 더 이상 달라질 기미가 없는 일이라면 깔끔하게 방향을 트는 용기가 필요합니다.",
+      work: "효율이 떨어지는 관행을 억지로 붙잡고 있진 않은지 점검하세요. 작은 매듭 하나만 정리해도 숨통이 확 트입니다.",
+      rel: "일방적인 희생이 길어지면 결국 지치기 마련입니다. 무리해서 맞추기보다 내 한계도 분명하게 알려 주세요.",
+      act: "오래 미루기만 한 일에 '한다/접는다' 기한 정하기"
+    }
+  },
+  {
+    id: 13, num: "XIII", ko: "죽음", en: "Death", painter: "달리", painterFull: "살바도르 달리", style: "황혼과 모래시계", img: "./cards/tarot_13.jpg",
+    colorName: "트와일라잇 그레이", colorHex: "#5f6880", time: "오후 6시 30분",
+    up: {
+      motto: "“낡은 장을 덮어야 비로소 다음 장의 첫 줄을 쓸 자리가 생깁니다.”",
+      general: "끝맺음과 새 출발이 한 덩어리로 찾아오는 전환의 카드입니다. 이미 수명이 다한 습관이나 미련을 비워 내면 뜻밖의 상쾌함이 찾아옵니다.",
+      work: "불필요한 업무나 낡은 구조를 정리하고 새 판으로 옮겨 가기 좋은 날입니다. 비우는 용기가 곧 새 기회의 입구입니다.",
+      rel: "관계가 달라지는 과정을 억지로 거스르지 마세요. 지나간 서운함을 정리해야 더 성숙한 다음 단계가 열립니다.",
+      act: "더 이상 안 쓰는 파일·물건·구독 1가지 깔끔히 비우기"
+    },
+    rev: {
+      motto: "“이미 지나간 계절의 외투를 껴입고 있으면 오늘이 무겁습니다.”",
+      general: "바꿔야 한다는 걸 알면서도 익숙함 때문에 발이 떨어지지 않는 날입니다. 한꺼번에 갈아엎지 말고 가장 작은 것 하나부터 놓아 보세요.",
+      work: "성과 없는 프로젝트나 지출 습관을 관성으로 유지하기 쉽습니다. 냉정하게 유지 비용을 한 번 계산해 볼 때입니다.",
+      rel: "끝난 이야기를 다시 꺼내 스스로를 괴롭히지 마세요. 오늘의 나는 어제와 다른 선택을 할 수 있습니다.",
+      act: "미련 남는 생각 하나를 종이에 적고 접어 두기"
+    }
+  },
+  {
+    id: 14, num: "XIV", ko: "절제", en: "Temperance", painter: "모네", painterFull: "클로드 모네", style: "수련 연못의 조화", img: "./cards/tarot_14.jpg",
+    colorName: "라벤더 틸", colorHex: "#7b89c9", time: "오후 3시 30분",
+    up: {
+      motto: "“가장 아름다운 빛은 뜨거움과 차가움이 천천히 섞이는 순간에 나옵니다.”",
+      general: "극단적인 선택 없이도 매끄러운 균형을 찾을 수 있는 평온한 날입니다. 서로 다른 요소들을 잘 섞어 나만의 리듬을 만들어 보세요.",
+      work: "중재, 조율, 마감 다듬기에 탁월한 하루입니다. 서두르지 않고 꾸준히 이어 가는 태도가 결국 가장 단단한 완성도를 만듭니다.",
+      rel: "온화한 말투와 넉넉한 여백이 주변 사람들을 편안하게 합니다. 다툼보다는 합의와 화해로 풀리기 좋은 흐름입니다.",
+      act: "일과 휴식 사이에 10분짜리 의도적 여백 끼워 넣기"
+    },
+    rev: {
+      motto: "“과함은 의욕처럼 보이지만, 결국 가장 먼저 균형을 흔듭니다.”",
+      general: "피로·과소비·과식처럼 한쪽으로 쏠린 습관이 신호를 보내는 날입니다. 오늘은 더 채우기보다 딱 한 뼘 덜어 내는 게 정답입니다.",
+      work: "조율이 길어지거나 일정이 들쭉날쭉해질 수 있습니다. 모든 걸 완벽히 맞추려 하기보다 큰 축부터 고정하세요.",
+      rel: "감정 기복이 평소보다 커지기 쉬우니 바로 반응하지 말고 한 템포 쉬어 가세요. 잠깐의 산책이 큰 도움이 됩니다.",
+      act: "카페인·자극적인 음식 줄이고 물 충분히 마시기"
+    }
+  },
+  {
+    id: 15, num: "XV", ko: "악마", en: "The Devil", painter: "달리", painterFull: "살바도르 달리", style: "사막과 황금 사슬", img: "./cards/tarot_15.jpg",
+    colorName: "옵시디언 앰버", colorHex: "#b85c2e", time: "밤 11시",
+    up: {
+      motto: "“나를 묶은 사슬의 매듭은 대개 바깥이 아니라 내 습관 속에 느슨하게 걸려 있습니다.”",
+      general: "당장은 달콤하지만 나중에 무거워지는 유혹을 또렷하게 보게 되는 날입니다. 스스로 무엇에 끌리고 있는지 알아차리기만 해도 절반은 풀립니다.",
+      work: "단기 이익이나 욕심에 끌려 장기 신용을 잃지 않도록 주의하세요. 조건이 지나치게 좋다면 한 번 더 의심해 볼 만합니다.",
+      rel: "집착이나 비교가 마음을 답답하게 할 수 있습니다. 상대를 내 틀에 맞추려 하지 말고 거리를 한 걸음만 넓혀 보세요.",
+      act: "나도 모르게 손이 가는 습관 하나를 오늘만 끊어 보기"
+    },
+    rev: {
+      motto: "“풀고 싶다고 진심으로 마음먹은 순간, 사슬은 이미 절반쯤 느슨해집니다.”",
+      general: "오래 붙들고 있던 집착이나 답답한 패턴에서 벗어날 실마리가 보이는 날입니다. 작은 결심 하나가 놀라운 해방감을 줍니다.",
+      work: "불필요한 지출이나 지치는 관성을 끊어 내기에 아주 좋은 타이밍입니다. 정리한 자리에 더 건강한 에너지가 들어옵니다.",
+      rel: "불균형했던 관계에서 내 목소리를 되찾는 흐름입니다. 부드럽지만 분명하게 선을 그을 때 오히려 존중이 커집니다.",
+      act: "밤늦은 스마트폰 사용을 평소보다 30분 앞당겨 끄기"
+    }
+  },
+  {
+    id: 16, num: "XVI", ko: "탑", en: "The Tower", painter: "달리", painterFull: "살바도르 달리", style: "번개와 부유하는 왕관", img: "./cards/tarot_16.jpg",
+    colorName: "일렉트릭 인디고", colorHex: "#4852a8", time: "오후 7시",
+    up: {
+      motto: "“부서져야 비로소 하늘이 보이는 탑이 있습니다. 번개는 언제나 낡은 지붕을 먼저 칩니다.”",
+      general: "예상 밖의 변화나 갑작스러운 소식이 당황스럽게 할 수 있는 날입니다. 하지만 무너진 자리는 원래 기초가 약했던 곳이니, 더 튼튼하게 다시 세울 기회가 됩니다.",
+      work: "계획 수정이나 급한 대응이 필요할 수 있습니다. 핑계를 찾기보다 현실을 빠르게 인정하고 수습하는 쪽이 가장 덜 잃습니다.",
+      rel: "숨겨 두었던 불만이 갑자기 터져 나올 수 있습니다. 감정이 폭발하기 전에 솔직하게 핵심만 말하면 오히려 뒤끝이 없습니다.",
+      act: "갑작스러운 일에는 당황 대신 3가지 사실부터 적기"
+    },
+    rev: {
+      motto: "“작은 균열을 미리 수리하면 거대한 붕괴는 오지 않습니다.”",
+      general: "큰 위기는 가까스로 비껴가지만, 오래 미뤄 둔 문제의 신호는 여전히 남아 있는 날입니다. 오늘 작은 점검을 해 두면 훨씬 편안해집니다.",
+      work: "백업·재확인·예비 계획을 챙기기 좋은 하루입니다. 흔들리는 부분을 미리 보강하면 큰 손실을 막을 수 있습니다.",
+      rel: "마음속 긴장이 아직 다 풀리지 않았을 수 있습니다. 억지로 웃기보다 편안한 환경에서 스스로를 먼저 다독여 주세요.",
+      act: "중요한 자료·약속·안전 점검 1가지 미리 끝내기"
+    }
+  },
+  {
+    id: 17, num: "XVII", ko: "별", en: "The Star", painter: "고흐", painterFull: "빈센트 반 고흐", style: "별이 빛나는 밤의 호수", img: "./cards/tarot_17.jpg",
+    colorName: "스타라이트 옐로", colorHex: "#f5d76e", time: "밤 10시 30분",
+    up: {
+      motto: "“캄캄한 밤을 이기는 것은 태양의 귀환만이 아니라, 먼저 뜬 별 하나입니다.”",
+      general: "지쳤던 마음에 맑은 숨과 희망이 조용히 돌아오는 날입니다. 당장 화려한 결과가 없더라도 지금 가는 방향이 맞다는 분명한 신호가 보입니다.",
+      work: "창의적인 영감과 장기 비전이 밝게 열립니다. 눈앞의 잡음에 흔들리지 말고 나만의 색깔과 진정성을 지켜 나가세요.",
+      rel: "진솔한 마음이 있는 그대로 전해지는 따뜻한 흐름입니다. 격려와 칭찬을 아끼지 않으면 관계가 한층 맑아집니다.",
+      act: "밤하늘을 잠깐 올려다보며 감사한 일 1가지 떠올리기"
+    },
+    rev: {
+      motto: "“구름이 두꺼울 뿐 별이 사라진 적은 없습니다.”",
+      general: "기대가 컸던 만큼 실망감이나 의욕 저하가 스치기 쉬운 날입니다. 스스로에 대한 기준을 잠시 낮추고 회복에 집중하세요.",
+      work: "이상적인 그림과 현실의 간격 때문에 지칠 수 있습니다. 오늘은 거창한 목표보다 손에 잡히는 작은 단계 하나만 완수하세요.",
+      rel: "스스로를 남과 비교하며 작아질 필요 없습니다. 나만의 속도를 지키는 사람이 결국 가장 멀리 갑니다.",
+      act: "비교를 부르는 SNS나 뉴스 피드 잠시 닫기"
+    }
+  },
+  {
+    id: 18, num: "XVIII", ko: "달", en: "The Moon", painter: "고흐", painterFull: "빈센트 반 고흐", style: "달빛과 밤의 임파스토", img: "./cards/tarot_18.jpg",
+    colorName: "미드나잇 바이올렛", colorHex: "#6f59b5", time: "밤 11시 30분",
+    up: {
+      motto: "“그림자는 길지만 실체보다 크지 않습니다. 새벽이 오면 다시 본모습이 드러납니다.”",
+      general: "불안과 상상력이 함께 커지기 쉬운 몽환적인 날입니다. 확실하지 않은 소문이나 막연한 걱정을 사실처럼 믿지 말고 한 걸음 물러나 보세요.",
+      work: "정보가 모호하거나 판단 근거가 부족할 수 있습니다. 큰 결정은 밝은 아침까지 미루고, 예술·기획·감각적인 작업에 에너지를 써 보세요.",
+      rel: "오해와 눈치가 생기기 쉬운 흐름입니다. 짐작으로 단정하지 말고 부드럽게 확인하는 한마디면 충분합니다.",
+      act: "걱정이 꼬리를 물면 종이에 적어 눈으로 크기 확인하기"
+    },
+    rev: {
+      motto: "“안개가 걷히는 속도는 느려도, 분명히 맑은 쪽으로 움직이고 있습니다.”",
+      general: "헷갈렸던 상황이나 숨어 있던 진실이 하나씩 윤곽을 드러내는 날입니다. 괜히 겁먹었던 일이 생각보다 단순했다는 걸 알게 됩니다.",
+      work: "막혀 있던 문제의 원인이 분명해져 수습이 한결 수월해집니다. 정리된 사실 위에서 침착하게 다음 수를 두세요.",
+      rel: "불필요한 의심과 서운함이 풀리는 흐름입니다. 솔직한 마음을 털어놓으면 한층 편안한 신뢰가 회복됩니다.",
+      act: "미뤄 둔 확인 연락이나 사실 체크 1건 마무리"
+    }
+  },
+  {
+    id: 19, num: "XIX", ko: "태양", en: "The Sun", painter: "클림트", painterFull: "구스타프 클림트", style: "황금 태양과 해바라기", img: "./cards/tarot_19.jpg",
+    colorName: "선버스트 골드", colorHex: "#ffb703", time: "오전 11시 30분",
+    up: {
+      motto: "“숨길 것도, 과장할 것도 없는 날. 있는 그대로의 온기가 가장 큰 복입니다.”",
+      general: "활력과 긍정적인 에너지가 환하게 퍼지는 최고의 카드 중 하나입니다. 그동안 애써 온 일에 기분 좋은 소식과 뚜렷한 결실이 따릅니다.",
+      work: "발표, 공유, 새 출발, 성과 공개에 강한 운이 비춥니다. 자신감을 갖고 앞에 나서면 주변의 응원이 자연스럽게 모입니다.",
+      rel: "웃음이 오가고 마음이 가볍게 열리는 하루입니다. 가까운 사람들과 좋은 소식을 나누고 축하를 즐겨 보세요.",
+      act: "햇볕 잘 드는 곳에서 10분 기분 좋게 산책하기"
+    },
+    rev: {
+      motto: "“햇빛이 잠깐 구름에 가려도 낮이 밤으로 바뀌지는 않습니다.”",
+      general: "전반적으로 나쁘지 않지만 기대만큼 속도가 나지 않아 살짝 아쉬울 수 있는 날입니다. 100점 대신 80점에 만족해도 충분히 좋은 하루입니다.",
+      work: "성과가 조금 늦어지거나 체력이 따라주지 않을 수 있습니다. 오버페이스를 피하고 에너지를 고르게 나눠 쓰세요.",
+      rel: "과한 낙관이나 가벼운 약속은 나중에 부담이 될 수 있습니다. 지킬 수 있는 만큼만 기분 좋게 약속하세요.",
+      act: "오늘 잘 해낸 작은 일 3가지를 스스로 칭찬하기"
+    }
+  },
+  {
+    id: 20, num: "XX", ko: "심판", en: "Judgement", painter: "달리", painterFull: "살바도르 달리", style: "구름과 황금 나팔", img: "./cards/tarot_20.jpg",
+    colorName: "펄 애저", colorHex: "#6ea4d9", time: "오후 4시 30분",
+    up: {
+      motto: "“지나간 시간을 부끄러워하지 않고 불러 깨울 때, 모든 경험이 자산이 됩니다.”",
+      general: "오래 기다린 소식, 새로운 각성, 또는 두 번째 기회가 찾아오는 날입니다. 과거의 교훈을 바탕으로 한 단계 높은 선택을 내릴 수 있습니다.",
+      work: "재도전, 복귀, 결산 평가에서 좋은 반전이 기대됩니다. 미뤄 두었던 기획이나 오래된 노력이 다시 주목받을 수 있습니다.",
+      rel: "해묵은 오해를 풀고 새롭게 다시 시작하기 좋은 흐름입니다. 진심이 담긴 사과나 안부가 예상보다 큰 울림을 남깁니다.",
+      act: "오래 기억에 남는 좋은 인연이나 아이디어 다시 꺼내기"
+    },
+    rev: {
+      motto: "“자신을 지나치게 오래 재판석에 세워 두는 것은 성찰이 아니라 소모입니다.”",
+      general: "지난 실수를 되새김질하며 결단을 미루기 쉬운 날입니다. 이미 배울 건 배웠으니 스스로에게 과한 벌을 내리지 마세요.",
+      work: "주저하는 사이 좋은 타이밍이 스쳐 갈 수 있습니다. 완벽한 확신이 없더라도 필요한 만큼은 움직여 보세요.",
+      rel: "과거의 일로 상대를 다시 묶어 두지 마세요. 오늘의 대화가 내일을 바꾸는 출발점이 됩니다.",
+      act: "후회되는 생각 하나에 '배웠으니 됐다'고 마침표 찍기"
+    }
+  },
+  {
+    id: 21, num: "XXI", ko: "세계", en: "The World", painter: "클림트", painterFull: "구스타프 클림트", style: "황금 월계관과 우주", img: "./cards/tarot_21.jpg",
+    colorName: "로얄 골드", colorHex: "#d4af37", time: "오후 5시 30분",
+    up: {
+      motto: "“한 바퀴를 온전히 돌아 제자리에 섰을 때, 그곳은 시작점이 아니라 더 높은 언덕입니다.”",
+      general: "하나의 큰 주기가 아름답게 완성되는 충만한 하루입니다. 그동안 흩어졌던 퍼즐 조각들이 제자리를 찾으며 깊은 만족감을 줍니다.",
+      work: "마무리, 배포, 확장, 성취가 순조롭게 이어집니다. 지금의 성과를 발판 삼아 더 넓은 무대나 다음 단계를 그려 보셔도 좋습니다.",
+      rel: "서로 다른 개성이 조화롭게 어우러지는 기분 좋은 날입니다. 감사 인사와 축배가 잘 어울리는 완벽한 마무리입니다.",
+      act: "최근 마무리한 일 하나를 기록하고 다음 챕터 구상하기"
+    },
+    rev: {
+      motto: "“마지막 1%가 남아 있을 뿐, 길의 99%는 이미 지나왔습니다.”",
+      general: "거의 다 끝난 일에 마침표가 살짝 남아 있어 아쉬운 흐름입니다. 서둘러 다음으로 넘어가기보다 마지막 디테일을 차분히 다듬으세요.",
+      work: "마무리 점검·정리·후속 확인을 챙겨야 깔끔한 결실이 됩니다. 작은 누락 하나만 잡아도 완성도가 확 올라갑니다.",
+      rel: "닫히지 않은 대화가 마음에 걸린다면 짧게라도 매듭을 지어 두세요. 마음이 개운해야 새 인연도 잘 들어옵니다.",
+      act: "거의 끝난 일 1가지의 마지막 마침표 오늘 찍기"
+    }
+  }
+];
+
+const LS_KEY = "art_tarot_today_v1";
+let selectedPainter = "ALL";
+let currentDraw = null;
+
+// Starfield canvas
+(function initStars(){
+  const c = document.getElementById("stars");
+  const ctx = c.getContext("2d");
+  let w, h, pts = [];
+  function resize(){
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    const count = Math.min(95, Math.floor((w * h) / 14000));
+    pts = Array.from({length: count}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.6 + 0.4,
+      a: Math.random()*Math.PI*2,
+      s: Math.random()*0.018 + 0.006,
+      gold: Math.random() > 0.35
+    }));
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  function loop(){
+    ctx.clearRect(0,0,w,h);
+    for (const p of pts){
+      p.a += p.s;
+      const alpha = 0.25 + (Math.sin(p.a)*0.5+0.5)*0.65;
+      ctx.fillStyle = p.gold ? `rgba(247,228,156,${alpha})` : `rgba(210,224,255,${alpha*0.85})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+function getTodayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function getFilteredDeck(){
+  return selectedPainter === "ALL" ? DECK : DECK.filter(c => c.painter === selectedPainter);
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+function renderCardReveal(card, isReversed, animateFlip){
+  currentDraw = { card, isReversed, date: getTodayStr() };
+  const spread = document.getElementById("spreadArea");
+  const reveal = document.getElementById("revealArea");
+  const inner = document.getElementById("cardInner");
+  const body = document.getElementById("readingBody");
+  const artFrame = document.getElementById("artFrame");
+
+  spread.classList.add("hidden");
+  reveal.classList.add("show");
+
+  document.getElementById("cardImg").src = card.img;
+  document.getElementById("cardImg").alt = `${card.ko} (${card.painterFull} 화풍)`;
+  document.getElementById("numBadge").textContent = card.num;
+  document.getElementById("plaqueName").textContent = card.ko;
+  document.getElementById("plaqueMeta").textContent = `${card.en} · ${card.painterFull} 화풍`;
+  artFrame.classList.toggle("reversed", isReversed);
+
+  const info = isReversed ? card.rev : card.up;
+  const dirPill = document.getElementById("dirPill");
+  dirPill.textContent = isReversed ? "역방향 · Reversed" : "정방향 · Upright";
+  dirPill.className = "dir-pill " + (isReversed ? "rev" : "up");
+
+  document.getElementById("reportTitle").textContent = `${card.num}. ${card.ko} (${card.en})`;
+  document.getElementById("reportPainter").textContent = `${card.painterFull} 화풍 · ${card.style}`;
+  document.getElementById("mottoText").textContent = info.motto;
+  document.getElementById("rGeneral").textContent = info.general;
+  document.getElementById("rWork").textContent = info.work;
+  document.getElementById("rRel").textContent = info.rel;
+  document.getElementById("luckySwatch").style.background = card.colorHex;
+  document.getElementById("luckyColor").textContent = card.colorName;
+  document.getElementById("luckyTime").textContent = card.time;
+  document.getElementById("luckyAct").textContent = info.act;
+
+  if (animateFlip) {
+    inner.classList.remove("flipped");
+    body.classList.add("hidden");
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        inner.classList.add("flipped");
+      }, 90);
+      setTimeout(() => {
+        body.classList.remove("hidden");
+      }, 620);
+    });
+  } else {
+    inner.classList.add("flipped");
+    body.classList.remove("hidden");
+  }
+}
+
+function drawFromSpread(){
+  const pool = getFilteredDeck();
+  const card = pool[Math.floor(Math.random() * pool.length)];
+  const isReversed = Math.random() < 0.35;
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      date: getTodayStr(), cardId: card.id, rev: isReversed
+    }));
+  } catch (e) {}
+  renderCardReveal(card, isReversed, true);
+}
+
+function resetToSpread(){
+  document.getElementById("revealArea").classList.remove("show");
+  document.getElementById("spreadArea").classList.remove("hidden");
+  document.getElementById("cardInner").classList.remove("flipped");
+  document.getElementById("shareBox").classList.add("hidden");
+}
+
+function renderGallery(){
+  const grid = document.getElementById("galleryGrid");
+  const list = getFilteredDeck();
+  grid.innerHTML = list.map(c => `
+    <div class="g-card" data-id="${c.id}">
+      <img src="${c.img}" alt="${c.ko}" loading="lazy">
+      <div class="g-name">${c.num}. ${c.ko}</div>
+      <div class="g-painter">${c.painterFull} 화풍</div>
+    </div>
+  `).join("");
+  grid.querySelectorAll(".g-card").forEach(el => {
+    el.addEventListener("click", () => {
+      const card = DECK.find(x => x.id === Number(el.dataset.id));
+      switchTab("draw");
+      renderCardReveal(card, false, true);
+    });
+  });
+}
+
+function switchTab(name){
+  const isDraw = name === "draw";
+  document.getElementById("tabDraw").classList.toggle("active", isDraw);
+  document.getElementById("tabGallery").classList.toggle("active", !isDraw);
+  document.getElementById("viewDraw").classList.toggle("hidden", !isDraw);
+  document.getElementById("viewGallery").classList.toggle("hidden", isDraw);
+  if (!isDraw) renderGallery();
+}
+
+// Events
+document.getElementById("tabDraw").addEventListener("click", () => switchTab("draw"));
+document.getElementById("tabGallery").addEventListener("click", () => switchTab("gallery"));
+
+document.querySelectorAll("#painterFilter .chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#painterFilter .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedPainter = btn.dataset.painter;
+    const count = getFilteredDeck().length;
+    document.getElementById("todayHint").textContent =
+      selectedPainter === "ALL"
+        ? "22장 거장 화풍 덱에서 정방향 · 역방향이 무작위로 펼쳐집니다"
+        : `${btn.textContent} 화풍 ${count}장 중에서 뽑힙니다`;
+    if (!document.getElementById("viewGallery").classList.contains("hidden")) {
+      renderGallery();
+    } else if (!document.getElementById("spreadArea").classList.contains("hidden")) {
+      // stay on spread
+    } else {
+      resetToSpread();
+    }
+  });
+});
+
+document.querySelectorAll(".fan-card").forEach(el => {
+  el.addEventListener("click", drawFromSpread);
+});
+
+document.getElementById("btnRedraw").addEventListener("click", resetToSpread);
+
+document.getElementById("cardStage").addEventListener("click", () => {
+  document.getElementById("cardInner").classList.toggle("flipped");
+});
+
+document.getElementById("btnCopy").addEventListener("click", () => {
+  if (!currentDraw) return;
+  const { card, isReversed } = currentDraw;
+  const info = isReversed ? card.rev : card.up;
+  const text = `[오늘의 명화 타로] ${card.date}
+✦ ${card.num}. ${card.ko} (${card.en}) — ${isReversed ? "역방향" : "정방향"}
+🎨 ${card.painterFull} 화풍 · ${card.style}
+
+${info.motto}
+
+• 총운: ${info.general}
+• 일·금전: ${info.work}
+• 관계·마음: ${info.rel}
+• 행운: ${card.colorName} / ${card.time} / ${info.act}`;
+  const box = document.getElementById("shareBox");
+  const ta = document.getElementById("shareText");
+  ta.value = text;
+  box.classList.remove("hidden");
+  ta.focus();
+  ta.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch (e) {}
+  showToast(copied ? "복사됐어요! 카톡에 붙여 넣어 보세요" : "아래 글자를 길게 눌러 복사해 주세요");
+});
+
+// Restore today's saved draw (read-only on load)
+(function restoreToday(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && saved.date === getTodayStr()) {
+      const card = DECK.find(c => c.id === saved.cardId);
+      if (card) renderCardReveal(card, !!saved.rev, false);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
